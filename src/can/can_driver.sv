@@ -144,11 +144,15 @@ endtask
     return crc;
   endfunction
 
-  task drive_ack_slot();
+  task drive_ack_slot(can_sequence_item req);
     wait_clocks( timing_cfg.clocks_per_bit - timing_cfg.sample_point_cycles );
 
     @(negedge vif.can_clk);
-    vif.ext_tx = 1'b0;  //ack
+  //  vif.ext_tx = 1'b0;  //ack
+  if (req.ack_error)
+    vif.ext_tx = 1'b1;  // No ACK
+  else
+    vif.ext_tx = 1'b0;  // ACK
 
     repeat (timing_cfg.clocks_per_bit)
       @(negedge vif.can_clk);
@@ -178,7 +182,7 @@ endtask
         `uvm_error("CAN_DRV", "Intermission bit is not recessive")
     end
   endtask
-
+/*
   task check_error_flag_and_delimiter();
     bit sampled_bit;
 
@@ -207,6 +211,131 @@ endtask
 
     `uvm_info( "CAN_DRV", "DUT error flag, error delimiter and intermission checked", UVM_MEDIUM )
   endtask
+*/
+/*
+task check_error_flag_and_delimiter();
+  bit sampled_bit;
+
+  vif.ext_tx = 1'b1;
+
+  // ACK slot
+  sample_next_raw_bit(sampled_bit);
+$display("ACK SLOT: time=%0t sampled_bit=%0b",
+         $time, sampled_bit);
+  if (sampled_bit !== 1'b1)
+    `uvm_error("CAN_DRV", "Expected recessive ACK slot")
+
+  // Error flag
+  for (int unsigned i = 0; i < 6; i++) begin
+    sample_next_raw_bit(sampled_bit);
+ $display("ERROR FLAG: time=%0t bit_index=%0d sampled_bit=%0b",
+           $time, i, sampled_bit);
+
+    if (sampled_bit !== 1'b0)
+      `uvm_error("CAN_DRV",
+        $sformatf("Expected dominant error-flag bit %0d, sampled %0b",
+                  i, sampled_bit))
+  end
+
+ for (int unsigned i = 0; i < 8; i++) begin
+      sample_next_raw_bit(sampled_bit);  //error_delim
+$display("ERROR DELIMITER: time=%0t bit_index=%0d sampled_bit=%0b",
+           $time, i, sampled_bit);
+
+      if (sampled_bit !== 1'b1)
+        `uvm_error( "CAN_DRV", $sformatf( "Expected recessive error-delimiter bit %0d, sampled %0b",i,sampled_bit ) )
+    end
+
+    for (int unsigned i = 0; i < 3; i++) begin
+      sample_next_raw_bit(sampled_bit); //error ifs
+$display("IFS: time=%0t bit_index=%0d sampled_bit=%0b",
+           $time, i, sampled_bit);
+
+
+      if (sampled_bit !== 1'b1)
+        `uvm_error( "CAN_DRV", $sformatf(  "Expected recessive intermission bit %0d, sampled %0b", i, sampled_bit ) )
+    end
+
+    `uvm_info( "CAN_DRV", "DUT error flag, error delimiter and intermission checked", UVM_MEDIUM )
+  endtask
+*/
+
+task check_error_flag_and_delimiter();
+
+  bit sampled_bit;
+
+  vif.ext_tx = 1'b1;
+
+  // ACK slot
+  sample_next_raw_bit(sampled_bit);
+
+  `uvm_info("CAN_DRV",
+    $sformatf("ACK SLOT: time=%0t sampled_bit=%0b",
+              $time, sampled_bit), UVM_MEDIUM)
+
+  if (sampled_bit !== 1'b1)
+    `uvm_error("CAN_DRV", "Expected recessive ACK slot")
+
+  // First error flag bit
+  wait_clocks(4);
+  sampled_bit = vif.can_bus;
+
+  `uvm_info("CAN_DRV",
+    $sformatf("ERROR FLAG: time=%0t bit_index=0 sampled_bit=%0b",
+              $time, sampled_bit), UVM_MEDIUM)
+
+  if (sampled_bit !== 1'b0)
+    `uvm_error("CAN_DRV",
+      $sformatf("Expected dominant error-flag bit 0, sampled %0b",
+                sampled_bit))
+
+  // Remaining five error flag bits
+  for (int unsigned i = 1; i < 6; i++) begin
+    sample_next_raw_bit(sampled_bit);
+
+    `uvm_info("CAN_DRV",
+      $sformatf("ERROR FLAG: time=%0t bit_index=%0d sampled_bit=%0b",
+                $time, i, sampled_bit), UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b0)
+      `uvm_error("CAN_DRV",
+        $sformatf("Expected dominant error-flag bit %0d, sampled %0b",
+                  i, sampled_bit))
+  end
+
+  // Error delimiter
+  for (int unsigned i = 0; i < 8; i++) begin
+    sample_next_raw_bit(sampled_bit);
+
+    `uvm_info("CAN_DRV",
+      $sformatf("ERROR DELIMITER: time=%0t bit_index=%0d sampled_bit=%0b",
+                $time, i, sampled_bit), UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b1)
+      `uvm_error("CAN_DRV",
+        $sformatf("Expected recessive error-delimiter bit %0d, sampled %0b",
+                  i, sampled_bit))
+  end
+
+  // Intermission
+  for (int unsigned i = 0; i < 3; i++) begin
+    sample_next_raw_bit(sampled_bit);
+
+    `uvm_info("CAN_DRV",
+      $sformatf("IFS: time=%0t bit_index=%0d sampled_bit=%0b",
+                $time, i, sampled_bit), UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b1)
+      `uvm_error("CAN_DRV",
+        $sformatf("Expected recessive intermission bit %0d, sampled %0b",
+                  i, sampled_bit))
+  end
+
+  `uvm_info("CAN_DRV",
+    "DUT error flag, error delimiter and intermission checked",
+    UVM_MEDIUM)
+
+endtask
 
   task decode_frame_from_sof(  can_sequence_item req,input bit sof );
     bit sampled_bit;
@@ -354,6 +483,8 @@ end
     end
  
       sample_next_raw_bit(sampled_bit);  //crc delim
+$display("CRC DELIMITER: time=%0t sampled_bit=%0b",
+         $time, sampled_bit);
 
     if (sampled_bit !== 1'b1) begin
       frame_valid = 0;
@@ -361,7 +492,7 @@ end
     end
 
     if (frame_valid && !req.ack_error) begin
-      drive_ack_slot();  //go to ack drive if recived properly
+      drive_ack_slot(req);  //go to ack drive if recived properly
 
       `uvm_info(
         "CAN_DRV", $sformatf( "ACK sent: IDE=%0b RTR=%0b ID_BASE=0x%03h DLC=%0d",   req.ide, req.rtr, req.id_base, req.dlc ), UVM_MEDIUM )
@@ -554,6 +685,10 @@ end
  
     wait_clocks(timing_cfg.sample_point_cycles);
     sampled_bus = vif.can_bus;
+`uvm_info("CAN_ARB_DEBUG",
+  $sformatf("Time=%0t TX=%0b BUS=%0b ArbCheck=%0b",
+  $time, value, sampled_bus, check_arbitration),
+  UVM_LOW)
 
     rx_replay_bits.push_back(sampled_bus);  // if arb lost then it needs these sampled bits so push it into
 
@@ -664,7 +799,12 @@ endtask
     @(negedge vif.can_clk);
 
     foreach (tx_stuffed_bits[i]) begin
-      drive_one_bit(  tx_stuffed_bits[i], tx_arbitration_flags[i], arbitration_lost );
+ `uvm_info("CAN_ARB_DEBUG",
+    $sformatf("Index=%0d TX_BIT=%0b ARB=%0b",
+    i, tx_stuffed_bits[i], tx_arbitration_flags[i]),
+    UVM_LOW)
+      
+drive_one_bit(  tx_stuffed_bits[i], tx_arbitration_flags[i], arbitration_lost );
 
       if (arbitration_lost) begin
         receive_after_arbitration_loss(req);

@@ -1,4 +1,3 @@
-
 module can_btl_top (
     input  wire       can_clk,
     input  wire       can_rst_n,
@@ -14,6 +13,7 @@ module can_btl_top (
 
     input  wire       bus_idle,
     input  wire       tx_active,
+    input  wire       tx_start_of_frame,
     input  wire       tx_bit,
 
     output wire       hard_sync_pulse,
@@ -23,7 +23,7 @@ module can_btl_top (
     output wire       bit_tick
 );
 
-   
+    
     wire can_rst_n_sync = can_rst_n;
 
     wire rx_sync;
@@ -64,6 +64,7 @@ module can_btl_top (
         .bus_idle        (bus_idle),
 
         .tx_active       (tx_active),
+        .tx_start_of_frame(tx_start_of_frame),
         .tx_bit          (tx_bit),
 
         .hard_sync_pulse (hard_sync_pulse),

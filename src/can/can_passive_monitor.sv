@@ -248,6 +248,7 @@ endtask
       `uvm_error("CAN_PASS_MON", "Invalid CRC delimiter")
     end
 
+/*
     // ACK slot
     sample_raw_bit(sampled_bit);
     if (sampled_bit !== 1'b0) begin
@@ -274,6 +275,75 @@ endtask
         `uvm_error("CAN_PASS_MON", "Invalid EOF bit")
       end
     end
+*/
+// ACK slot
+sample_raw_bit(sampled_bit);
+
+if (sampled_bit !== 1'b0) begin
+  tr.ack_error = 1;
+
+  `uvm_info("CAN_PASS_MON",
+            "Recessive ACK slot detected",
+            UVM_MEDIUM)
+ wait_clocks(4);
+    sampled_bit = vif.can_bus;
+
+    `uvm_info("CAN_PASS_MON",
+              $sformatf("ERROR FLAG: time=%0t bit_index=0 sampled_bit=%0b",
+                        $time, sampled_bit),
+              UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b0) begin
+      frame_valid = 0;
+      `uvm_error("CAN_PASS_MON", "First error flag bit is not dominant")
+    end
+
+    // Remaining five error flag bits
+    for (int unsigned i = 1; i < 6; i++) begin
+      sample_raw_bit(sampled_bit);
+
+      `uvm_info("CAN_PASS_MON",
+                $sformatf("ERROR FLAG: time=%0t bit_index=%0d sampled_bit=%0b",
+                          $time, i, sampled_bit),
+                UVM_MEDIUM)
+
+      if (sampled_bit !== 1'b0) begin
+        frame_valid = 0;
+        `uvm_error("CAN_PASS_MON", "Error flag bit is not dominant")
+      end
+    end
+
+    // Error delimiter
+    for (int unsigned i = 0; i < 8; i++) begin
+      sample_raw_bit(sampled_bit);
+
+      `uvm_info("CAN_PASS_MON",
+                $sformatf("ERROR DELIMITER: time=%0t bit_index=%0d sampled_bit=%0b",
+                          $time, i, sampled_bit),
+                UVM_MEDIUM)
+
+      if (sampled_bit !== 1'b1) begin
+        frame_valid = 0;
+        `uvm_error("CAN_PASS_MON", "Error delimiter bit is not recessive")
+      end
+    end
+
+    // Intermission
+    for (int unsigned i = 0; i < 3; i++) begin
+      sample_raw_bit(sampled_bit);
+
+      `uvm_info("CAN_PASS_MON",
+                $sformatf("IFS: time=%0t bit_index=%0d sampled_bit=%0b",
+                          $time, i, sampled_bit),
+                UVM_MEDIUM)
+
+      if (sampled_bit !== 1'b1) begin
+        frame_valid = 0;
+        `uvm_error("CAN_PASS_MON", "Intermission bit is not recessive")
+      end
+    end
+
+  end
 
     `uvm_info( "CAN_PASS_MON",   $sformatf( "Frame observed: IDE=%0b ID_BASE=0x%03h ID_EXT=0x%05h RTR=%0b DLC=%0d CRC=0x%04h",  tr.ide, tr.id_base, tr.id_ext, tr.rtr, tr.dlc, tr.crc  ), UVM_MEDIUM )
 
@@ -283,14 +353,6 @@ endtask
 
   task run_phase(uvm_phase phase);
 `uvm_info("CAN_PASS_MON", "Passive monitor run_phase started", UVM_LOW)
-/*
-if (!enable_monitor) begin
-    `uvm_info("CAN_PASS_MON",
-              "Passive monitor disabled",
-              UVM_LOW)
-    return;
-  end
-*/
 
 if (timing_cfg.operation == DRIVE_FRAME) begin
     `uvm_info("CAN_PASS_MON",

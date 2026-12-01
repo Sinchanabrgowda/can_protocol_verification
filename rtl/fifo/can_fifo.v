@@ -1,4 +1,3 @@
-
 module can_fifo #(
     parameter DATA_WIDTH = 128,
     parameter ADDR_WIDTH = 4
@@ -17,9 +16,9 @@ module can_fifo #(
 
     localparam FIFO_DEPTH = 1 << ADDR_WIDTH;
 
+
     reg [DATA_WIDTH-1:0] fifo_mem [0:FIFO_DEPTH-1];
 
-  
     reg [ADDR_WIDTH:0] wr_ptr;
     reg [ADDR_WIDTH:0] rd_ptr;
     reg [ADDR_WIDTH:0] wr_ptr_gray;
@@ -29,7 +28,7 @@ module can_fifo #(
     wire [ADDR_WIDTH:0] rd_ptr_gray_sync;
 
 
-  
+ 
     two_ff_synchronizer #(
         .WIDTH(ADDR_WIDTH + 1),
         .INIT_VALUE({(ADDR_WIDTH + 1){1'b0}}),
@@ -88,7 +87,7 @@ module can_fifo #(
         end
     end
 
-   
+  
     assign empty   = (rd_ptr_gray == wr_ptr_gray_sync);
     assign full    = (wr_ptr_gray == {~rd_ptr_gray_sync[ADDR_WIDTH:ADDR_WIDTH-1], rd_ptr_gray_sync[ADDR_WIDTH-2:0]});
     assign rd_data = fifo_mem[rd_ptr[ADDR_WIDTH-1:0]];

@@ -105,8 +105,11 @@ uvm_top.set_timeout(100us);
  //run_test("can_ext_frame_dut_ack_virtual_seq_test");
 //run_test("can_ext_frame_rx_ack_virtual_seq_test");
 //run_test("can_frame_loopback_virtual_seq_test");
-run_test("can_ext_frame_loopback_virtual_seq_test");
+//run_test("can_ext_frame_loopback_virtual_seq_test");
 //run_test("can_frame_arb_virtual_seq_test");
- end
+run_test("can_frame_arb_tb_virtual_seq_test");
+ //run_test("can_frame_dut_ack_err_virtual_seq_test");
+
+end
 
 endmodule

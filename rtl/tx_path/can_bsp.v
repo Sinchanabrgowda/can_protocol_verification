@@ -1,21 +1,20 @@
+
 module can_bsp (
     input  wire        can_clk,
     input  wire        can_rst_n_sync,
 
-   
     input  wire        sample_point,
     input  wire        sampled_bit,
     input  wire        bit_tick,
     output reg         tx_active,
     output reg         bus_idle,
     output wire        can_tx_bit,
+    output wire        tx_start_of_frame,
 
+    input  wire        cen,
+    input  wire        lback_mode,
+    input  wire        sleep_mode,
 
-    input  wire        cen,        
-    input  wire        lback_mode,  
-    input  wire        sleep_mode,    
-
- 
     input  wire        tx_frame_avail,
     input  wire [28:0] tx_rd_id,
     input  wire        tx_rd_ide,
@@ -24,13 +23,11 @@ module can_bsp (
     input  wire [63:0] tx_rd_data,
     output reg         tx_rd_en,
 
-   
     output reg         crc_clear,
     output reg         crc_update_en,
     output reg         crc_bit_in,
     input  wire [14:0] crc_value,
 
-    
     input  wire        destuffed_bit_out,
     input  wire        destuffed_bit_valid,
     input  wire        stuff_bit_dropped,
@@ -38,37 +35,38 @@ module can_bsp (
     output reg         destuff_en,
     output reg         destuff_reset,
 
-    
     output reg         rx_frame_valid,
     output reg  [31:0] rx_frame_idr,
     output reg  [31:0] rx_frame_dlcr,
     output reg  [31:0] rx_frame_dw1r,
     output reg  [31:0] rx_frame_dw2r,
 
-   
     output reg         tx_success_pulse,
     output reg         tx_error_pulse,
+    output reg         tx_error_count_pulse,
     output reg         tx_arblst_pulse,
     output reg         rx_ok_pulse,
     output reg         tx_busy,
 
-    output reg  [7:0]  tec,
-    output reg  [7:0]  rec,
-    output wire [1:0]  estat,          
-    output wire        errwrn,         
-    output wire        bus_off,
+    input  wire [1:0]  estat,
+    input  wire        bus_off,
 
     output reg         err_acker,
     output reg         err_berr,
     output reg         err_ster,
     output reg         err_fmer,
-    output reg         err_crcer
+    output reg         err_crcer,
+
+    output reg         rec_11bit_pulse,
+    output reg         rx_error_pulse,
+    output reg         tx_error_plus8_pulse,
+    output reg         rx_error_plus8_pulse,
+    output reg         passive_err_dom
 );
 
     localparam DOMINANT  = 1'b0;
     localparam RECESSIVE = 1'b1;
 
- 
     localparam [4:0]
         ST_IDLE        = 5'd0,
         ST_SOF         = 5'd1,
@@ -87,7 +85,8 @@ module can_bsp (
         ST_EOF         = 5'd14,
         ST_IFS         = 5'd15,
         ST_ERROR_FLAG  = 5'd16,
-        ST_ERROR_DELIM = 5'd17;
+        ST_ERROR_DELIM = 5'd17,
+        ST_SUSPEND     = 5'd18;
 
     localparam [4:0]
         RX_IDLE        = 5'd0,
@@ -104,12 +103,11 @@ module can_bsp (
         RX_CRC_DELIM   = 5'd11,
         RX_ACK_SLOT    = 5'd12,
         RX_ACK_DELIM   = 5'd13,
-        RX_EOF         = 5'd14;
+        RX_EOF          = 5'd14;
 
     reg [4:0] state;
     reg [5:0] bit_cnt;
 
-  
     reg [28:0] frame_id;
     reg        frame_ide;
     reg        frame_rtr;
@@ -119,23 +117,16 @@ module can_bsp (
     wire [3:0] eff_dlc = (frame_dlc > 4'd8) ? 4'd8 : frame_dlc;
     wire [6:0] total_data_bits = {eff_dlc, 3'b000};
 
-
     reg       stuff_en;
     reg [2:0] stuff_count;
     reg       last_stuff_bit;
     reg       insert_stuff;
 
- 
     reg raw_bit;
     reg in_arbitration;
     reg check_bit_error;
     reg check_ack;
 
-    wire arbitration_lost_event = sample_point && tx_active && in_arbitration &&
-                                  (can_tx_bit == RECESSIVE) &&
-                                  (sampled_bit == DOMINANT);
-
-  
     reg [4:0]  rx_state;
     reg [5:0]  rx_bit_cnt;
     reg [10:0] rx_base_id;
@@ -149,9 +140,27 @@ module can_bsp (
     reg [14:0] rx_crc_calc;
     reg        rx_ack_drive;
     reg        rx_has_error;
+    reg        rx_error_counted;
+    reg        ack_error_count_pending;
+    reg        tx_error_recovery_pending;
+    reg        error_flag_passive;
+    reg        error_flag_transmitter;
+    reg        error_flag_monitor_active;
+    reg        error_delim_first_sample;
+    reg        error_flag_start_pending;
+    reg [3:0]  error_delim_rec_count;
+    reg [4:0]  dominant_after_flag_count;
+
+    reg [3:0]  idle_rec_cnt;
+    reg [1:0]  rx_ifs_cnt;
 
     wire [3:0] rx_eff_dlc = (rx_dlc_reg > 4'd8) ? 4'd8 : rx_dlc_reg;
     wire [6:0] rx_total_data_bits = {rx_eff_dlc, 3'b000};
+    wire tx_frame_start_eligible = (state == ST_IDLE) && tx_frame_avail &&
+                                   (lback_mode ||
+                                    (bus_idle && (rx_ifs_cnt == 2'd0))) &&
+                                   !bus_off && cen && !error_flag_start_pending;
+    assign tx_start_of_frame = tx_frame_start_eligible;
 
     wire rx_crc_error;
     crc_check u_crc_check (
@@ -161,7 +170,34 @@ module can_bsp (
         .crc_error      (rx_crc_error)
     );
 
-    
+    wire rx_format_error =
+        sample_point &&
+        (((rx_state == RX_CRC_DELIM) && ((sampled_bit != RECESSIVE) || rx_crc_error)) ||
+         ((rx_state == RX_ACK_DELIM) && (sampled_bit != RECESSIVE)) ||
+         ((rx_state == RX_EOF) && (sampled_bit != RECESSIVE)));
+    wire rx_reserved_error = (rx_state == RX_RESERVED) && destuffed_bit_valid &&
+                             !destuff_reset && (destuffed_bit_out != DOMINANT);
+    wire rx_extended_srr_error = (rx_state == RX_IDE) && destuffed_bit_valid &&
+                                 !destuff_reset && (destuffed_bit_out == RECESSIVE) &&
+                                 (rx_srr_rtr != RECESSIVE);
+    wire rx_dlc_error = (rx_state == RX_DLC) && destuffed_bit_valid &&
+                        !destuff_reset && (rx_bit_cnt == 6'd0) &&
+                        ({rx_dlc_reg[3:1], destuffed_bit_out} > 4'd8);
+    wire rx_protocol_error = (rx_state != RX_IDLE) &&
+                             (stuff_error || rx_format_error ||
+                              rx_reserved_error || rx_extended_srr_error ||
+                              rx_dlc_error);
+    wire tx_error_detected = sample_point && tx_active &&
+        ((in_arbitration &&
+          (((can_tx_bit == RECESSIVE) && (sampled_bit == DOMINANT) && insert_stuff) ||
+           ((can_tx_bit == DOMINANT) && (sampled_bit == RECESSIVE)))) ||
+         (!in_arbitration && check_ack &&
+          (sampled_bit == RECESSIVE) && !lback_mode) ||
+         (!in_arbitration && !check_ack && check_bit_error &&
+          (can_tx_bit != sampled_bit)));
+    wire rx_error_detected = rx_protocol_error && !rx_error_counted &&
+                             !tx_active && !bus_off;
+
     function automatic [14:0] next_crc15(input b, input [14:0] current_crc);
         reg d;
         begin
@@ -184,19 +220,11 @@ module can_bsp (
         end
     endfunction
 
-   
-    assign bus_off = (tec >= 8'd255); 
-    assign estat   = (tec >= 8'd255) ? 2'b10 : 
-                     (tec >= 8'd128 || rec >= 8'd128) ? 2'b01 : 
-                     2'b00; 
-    assign errwrn  = (tec >= 8'd96 || rec >= 8'd96);
-
-    
-    wire tx_out_bit = (state != ST_IDLE) ? (insert_stuff ? ~last_stuff_bit : raw_bit) :
-                      (rx_ack_drive)     ? DOMINANT : RECESSIVE;
+    wire tx_out_bit = bus_off ? RECESSIVE :
+                      (state != ST_IDLE) ? (insert_stuff ? ~last_stuff_bit : raw_bit) :
+                      (rx_ack_drive) ? DOMINANT : RECESSIVE;
     assign can_tx_bit = tx_out_bit;
 
-    
     always @(*) begin
         raw_bit         = RECESSIVE;
         in_arbitration  = 1'b0;
@@ -283,10 +311,14 @@ module can_bsp (
             end
 
             ST_ERROR_FLAG: begin
-                raw_bit = DOMINANT;
+                raw_bit = error_flag_passive ? RECESSIVE : DOMINANT;
             end
 
             ST_ERROR_DELIM: begin
+                raw_bit = RECESSIVE;
+            end
+
+            ST_SUSPEND: begin
                 raw_bit = RECESSIVE;
             end
 
@@ -296,7 +328,6 @@ module can_bsp (
         endcase
     end
 
-   
     always @(posedge can_clk) begin
         if (!can_rst_n_sync || !cen) begin
             state            <= ST_IDLE;
@@ -307,6 +338,7 @@ module can_bsp (
             tx_rd_en         <= 1'b0;
             tx_success_pulse <= 1'b0;
             tx_error_pulse   <= 1'b0;
+            tx_error_count_pulse <= 1'b0;
             tx_arblst_pulse  <= 1'b0;
             rx_ok_pulse      <= 1'b0;
             rx_frame_valid   <= 1'b0;
@@ -316,7 +348,7 @@ module can_bsp (
             crc_bit_in    <= 1'b0;
 
             stuff_en       <= 1'b0;
-            stuff_count    <= 3'd0;
+            stuff_count    <= 3'd1;
             last_stuff_bit <= RECESSIVE;
             insert_stuff   <= 1'b0;
 
@@ -327,17 +359,33 @@ module can_bsp (
             rx_bit_cnt      <= 6'd0;
             rx_ack_drive    <= 1'b0;
             rx_has_error    <= 1'b0;
+            rx_error_counted <= 1'b0;
+            ack_error_count_pending <= 1'b0;
+            tx_error_recovery_pending <= 1'b0;
+            error_flag_passive <= 1'b0;
+            error_flag_transmitter <= 1'b0;
+            error_flag_monitor_active <= 1'b0;
+            error_delim_first_sample <= 1'b0;
+            error_flag_start_pending <= 1'b0;
+            error_delim_rec_count <= 4'd0;
+            dominant_after_flag_count <= 5'd0;
             rx_crc_calc     <= 15'd0;
             rx_crc_received <= 15'd0;
-
-            tec <= 8'd0;
-            rec <= 8'd0;
 
             err_acker <= 1'b0;
             err_berr  <= 1'b0;
             err_ster  <= 1'b0;
             err_fmer  <= 1'b0;
             err_crcer <= 1'b0;
+
+            rec_11bit_pulse <= 1'b0;
+            rx_error_pulse  <= 1'b0;
+            tx_error_plus8_pulse <= 1'b0;
+            rx_error_plus8_pulse <= 1'b0;
+            passive_err_dom <= 1'b0;
+
+            idle_rec_cnt <= 4'd0;
+            rx_ifs_cnt   <= 2'd0;
 
             frame_id   <= 29'd0;
             frame_ide  <= 1'b0;
@@ -348,55 +396,106 @@ module can_bsp (
             tx_rd_en         <= 1'b0;
             tx_success_pulse <= 1'b0;
             tx_error_pulse   <= 1'b0;
+            tx_error_count_pulse <= 1'b0;
             tx_arblst_pulse  <= 1'b0;
             rx_ok_pulse      <= 1'b0;
             rx_frame_valid   <= 1'b0;
             crc_clear        <= 1'b0;
             crc_update_en    <= 1'b0;
             destuff_reset    <= 1'b0;
-            
+            rec_11bit_pulse  <= 1'b0;
+            rx_error_pulse   <= 1'b0;
+            tx_error_plus8_pulse <= 1'b0;
+            rx_error_plus8_pulse <= 1'b0;
+            if (sample_point) begin
+                if (sampled_bit == RECESSIVE) begin
+                    if ((rx_state == RX_IDLE) && (rx_ifs_cnt != 2'd0))
+                        rx_ifs_cnt <= rx_ifs_cnt - 2'd1;
+                    if (idle_rec_cnt == 4'd10) begin
+                        rec_11bit_pulse <= 1'b1;
+                        idle_rec_cnt    <= 4'd0;
+                    end else begin
+                        idle_rec_cnt <= idle_rec_cnt + 4'd1;
+                    end
+                end else begin
+                    idle_rec_cnt <= 4'd0;
+                    if ((rx_state == RX_IDLE) && (rx_ifs_cnt != 2'd0))
+                        rx_ifs_cnt <= 2'd3;
+                end
+            end
+
             if (sample_point && tx_active) begin
                 if (in_arbitration) begin
                     if (can_tx_bit == RECESSIVE && sampled_bit == DOMINANT) begin
-                   
-                        tx_arblst_pulse <= 1'b1;
-                        tx_active       <= 1'b0;
-                        tx_busy         <= 1'b0;
-                        stuff_en        <= 1'b0;
-                        insert_stuff    <= 1'b0;
-                        state           <= ST_IDLE;
-                        bus_idle        <= 1'b0;
-                        rx_state        <= RX_IDLE;
-                        rx_has_error    <= 1'b0;
-                        rx_ack_drive    <= 1'b0;
-                        destuff_reset   <= 1'b1;
-                    end
-                end else if (check_ack) begin
-                    if (sampled_bit == RECESSIVE && !lback_mode) begin
-                  
+                        if (insert_stuff) begin
+                            tx_error_pulse <= 1'b1;
+                            err_ster       <= 1'b1;
+                            tx_error_recovery_pending <= 1'b1;
+                            error_flag_passive <= (estat == 2'b01);
+                            error_flag_transmitter <= 1'b1;
+                            error_flag_monitor_active <= 1'b0;
+                            dominant_after_flag_count <= 5'd0;
+                            stuff_en       <= 1'b0;
+                            insert_stuff   <= 1'b0;
+                            error_flag_start_pending <= 1'b1;
+                        end else begin
+                            tx_arblst_pulse <= 1'b1;
+                            tx_active       <= 1'b0;
+                            tx_busy         <= 1'b0;
+                            stuff_en        <= 1'b0;
+                            insert_stuff    <= 1'b0;
+                            state           <= ST_IDLE;
+                            bus_idle        <= 1'b0;
+                        end
+                    end else if (can_tx_bit == DOMINANT && sampled_bit == RECESSIVE) begin
                         tx_error_pulse <= 1'b1;
-                        err_acker      <= 1'b1;
-                        stuff_en       <= 1'b0;
-                        insert_stuff   <= 1'b0;
-                        state          <= ST_ERROR_FLAG;
-                        bit_cnt        <= 6'd0;
-                        tec            <= (tec <= 8'd247) ? tec + 8'd8 : 8'd255;
-                    end
-                end else if (check_bit_error) begin
-                    if (can_tx_bit != sampled_bit) begin
-                    
-                        tx_error_pulse <= 1'b1;
+                        tx_error_count_pulse <= 1'b1;
+                        tx_error_recovery_pending <= 1'b1;
+                        error_flag_passive <= (estat == 2'b01);
+                        error_flag_transmitter <= 1'b1;
+                        error_flag_monitor_active <= 1'b0;
+                        dominant_after_flag_count <= 5'd0;
                         err_berr       <= 1'b1;
                         stuff_en       <= 1'b0;
                         insert_stuff   <= 1'b0;
-                        state          <= ST_ERROR_FLAG;
-                        bit_cnt        <= 6'd0;
-                        tec            <= (tec <= 8'd247) ? tec + 8'd8 : 8'd255;
+                        error_flag_start_pending <= 1'b1;
+                    end
+                end else if (check_ack) begin
+                    if (sampled_bit == RECESSIVE && !lback_mode) begin
+                        tx_error_pulse <= 1'b1;
+                        err_acker      <= 1'b1;
+                        tx_error_recovery_pending <= 1'b1;
+                        error_flag_passive <= (estat == 2'b01);
+                        error_flag_transmitter <= 1'b1;
+                        error_flag_monitor_active <= 1'b0;
+                        dominant_after_flag_count <= 5'd0;
+                        if (estat == 2'b01) begin
+                            ack_error_count_pending <= 1'b1;
+                            passive_err_dom <= 1'b0;
+                        end else begin
+                            tx_error_count_pulse <= 1'b1;
+                        end
+                        stuff_en       <= 1'b0;
+                        insert_stuff   <= 1'b0;
+                        error_flag_start_pending <= 1'b1;
+                    end
+                end else if (check_bit_error) begin
+                    if (can_tx_bit != sampled_bit) begin
+                        tx_error_pulse <= 1'b1;
+                        tx_error_count_pulse <= 1'b1;
+                        tx_error_recovery_pending <= 1'b1;
+                        error_flag_passive <= (estat == 2'b01);
+                        error_flag_transmitter <= 1'b1;
+                        error_flag_monitor_active <= 1'b0;
+                        dominant_after_flag_count <= 5'd0;
+                        err_berr       <= 1'b1;
+                        stuff_en       <= 1'b0;
+                        insert_stuff   <= 1'b0;
+                        error_flag_start_pending <= 1'b1;
                     end
                 end
             end
 
-            
             case (state)
                 ST_IDLE: begin
                     bus_idle     <= (rx_state == RX_IDLE);
@@ -405,16 +504,17 @@ module can_bsp (
                     stuff_en     <= 1'b0;
                     insert_stuff <= 1'b0;
 
-                    if (tx_frame_avail && (bus_idle || lback_mode)) begin
+                    if (tx_frame_start_eligible) begin
                         frame_id   <= tx_rd_id;
                         frame_ide  <= tx_rd_ide;
                         frame_rtr  <= tx_rd_rtr;
-                        frame_dlc  <= tx_rd_dlc;
+                        frame_dlc  <= (tx_rd_dlc > 4'd8) ? 4'd8 : tx_rd_dlc;
                         frame_data <= tx_rd_data;
 
                         tx_active      <= 1'b1;
                         bus_idle       <= 1'b0;
                         tx_busy        <= 1'b1;
+                        tx_error_recovery_pending <= 1'b0;
                         crc_clear      <= 1'b1;
                         stuff_en       <= 1'b1;
                         stuff_count    <= 3'd1;
@@ -422,17 +522,20 @@ module can_bsp (
                         insert_stuff   <= 1'b0;
                         state          <= ST_SOF;
                         bit_cnt        <= 6'd0;
+                        error_delim_rec_count <= 4'd0;
 
                         crc_bit_in    <= DOMINANT;
                         crc_update_en <= 1'b1;
                     end
                 end
 
-                ST_SOF, ST_BASE_ID, ST_RTR_SRR, ST_IDE, ST_EXT_ID, ST_EXT_RTR, ST_RESERVED, ST_DLC, ST_DATA, ST_CRC_SEQ: begin
-                    if (bit_tick) begin
+                ST_SOF, ST_BASE_ID, ST_RTR_SRR, ST_IDE, ST_EXT_ID,
+                ST_EXT_RTR, ST_RESERVED, ST_DLC, ST_DATA,
+                ST_CRC_SEQ, ST_CRC_DELIM, ST_ACK_SLOT, ST_ACK_DELIM,
+                ST_EOF: begin
+                    if (bit_tick && !error_flag_start_pending) begin
                         if (insert_stuff) begin
-                            insert_stuff <= 1'b0;
-                           
+                            insert_stuff   <= 1'b0;
                             if (raw_bit == ~last_stuff_bit) begin
                                 stuff_count    <= 3'd2;
                                 last_stuff_bit <= ~last_stuff_bit;
@@ -441,112 +544,76 @@ module can_bsp (
                                 last_stuff_bit <= raw_bit;
                             end
                         end else begin
-                            case (state)
-                                ST_SOF: begin
-                                    state         <= ST_BASE_ID;
-                                    bit_cnt       <= 6'd10;
-                                    crc_bit_in    <= frame_ide ? frame_id[28] : frame_id[10];
-                                    crc_update_en <= 1'b1;
-                                    if ((frame_ide ? frame_id[28] : frame_id[10]) == last_stuff_bit)
-                                        stuff_count <= stuff_count + 3'd1;
-                                    else begin
-                                        stuff_count    <= 3'd1;
-                                        last_stuff_bit <= frame_ide ? frame_id[28] : frame_id[10];
-                                    end
+                        case (state)
+                            ST_SOF: begin
+                                state         <= ST_BASE_ID;
+                                bit_cnt       <= 6'd10;
+                                crc_bit_in    <= frame_ide ? frame_id[28] : frame_id[10];
+                                crc_update_en <= 1'b1;
+                                if ((frame_ide ? frame_id[28] : frame_id[10]) == last_stuff_bit)
+                                    stuff_count <= stuff_count + 3'd1;
+                                else begin
+                                    stuff_count    <= 3'd1;
+                                    last_stuff_bit <= frame_ide ? frame_id[28] : frame_id[10];
                                 end
+                            end
 
-                                ST_BASE_ID: begin
-                                    if (bit_cnt == 6'd0) begin
-                                        state         <= ST_RTR_SRR;
-                                        bit_cnt       <= 6'd0;
-                                        crc_bit_in    <= frame_ide ? RECESSIVE : frame_rtr;
-                                        crc_update_en <= 1'b1;
-                                        if ((frame_ide ? RECESSIVE : frame_rtr) == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_ide ? RECESSIVE : frame_rtr;
-                                        end
-                                    end else begin
-                                        bit_cnt       <= bit_cnt - 6'd1;
-                                        crc_bit_in    <= frame_ide ? frame_id[18 + (bit_cnt - 6'd1)] : frame_id[bit_cnt - 6'd1];
-                                        crc_update_en <= 1'b1;
-                                        if ((frame_ide ? frame_id[18 + (bit_cnt - 6'd1)] : frame_id[bit_cnt - 6'd1]) == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_ide ? frame_id[18 + (bit_cnt - 6'd1)] : frame_id[bit_cnt - 6'd1];
-                                        end
-                                    end
-                                end
-
-                                ST_RTR_SRR: begin
-                                    state         <= ST_IDE;
+                            ST_BASE_ID: begin
+                                if (bit_cnt == 6'd0) begin
+                                    state         <= ST_RTR_SRR;
                                     bit_cnt       <= 6'd0;
-                                    crc_bit_in    <= frame_ide ? RECESSIVE : DOMINANT;
+                                    crc_bit_in    <= frame_ide ? RECESSIVE : frame_rtr;
                                     crc_update_en <= 1'b1;
-                                    if ((frame_ide ? RECESSIVE : DOMINANT) == last_stuff_bit)
+                                    if ((frame_ide ? RECESSIVE : frame_rtr) == last_stuff_bit)
                                         stuff_count <= stuff_count + 3'd1;
                                     else begin
                                         stuff_count    <= 3'd1;
-                                        last_stuff_bit <= frame_ide ? RECESSIVE : DOMINANT;
+                                        last_stuff_bit <= frame_ide ? RECESSIVE : frame_rtr;
+                                    end
+                                end else begin
+                                    bit_cnt       <= bit_cnt - 6'd1;
+                                    crc_bit_in    <= frame_ide ? frame_id[bit_cnt - 6'd1 + 6'd18] :
+                                                                 frame_id[bit_cnt - 6'd1];
+                                    crc_update_en <= 1'b1;
+                                    if ((frame_ide ? frame_id[bit_cnt - 6'd1 + 6'd18] :
+                                                     frame_id[bit_cnt - 6'd1]) == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_ide ? frame_id[bit_cnt - 6'd1 + 6'd18] :
+                                                                       frame_id[bit_cnt - 6'd1];
                                     end
                                 end
+                            end
 
-                                ST_IDE: begin
-                                    if (frame_ide) begin
-                                        state         <= ST_EXT_ID;
-                                        bit_cnt       <= 6'd17;
-                                        crc_bit_in    <= frame_id[17];
-                                        crc_update_en <= 1'b1;
-                                        if (frame_id[17] == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_id[17];
-                                        end
-                                    end else begin
-                                        state         <= ST_RESERVED;
-                                        bit_cnt       <= 6'd0;
-                                        crc_bit_in    <= DOMINANT;
-                                        crc_update_en <= 1'b1;
-                                        if (DOMINANT == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= DOMINANT;
-                                        end
-                                    end
+                            ST_RTR_SRR: begin
+                                state         <= ST_IDE;
+                                bit_cnt       <= 6'd0;
+                                crc_bit_in    <= frame_ide ? RECESSIVE : DOMINANT;
+                                crc_update_en <= 1'b1;
+                                if ((frame_ide ? RECESSIVE : DOMINANT) == last_stuff_bit)
+                                    stuff_count <= stuff_count + 3'd1;
+                                else begin
+                                    stuff_count    <= 3'd1;
+                                    last_stuff_bit <= frame_ide ? RECESSIVE : DOMINANT;
                                 end
+                            end
 
-                                ST_EXT_ID: begin
-                                    if (bit_cnt == 6'd0) begin
-                                        state         <= ST_EXT_RTR;
-                                        bit_cnt       <= 6'd0;
-                                        crc_bit_in    <= frame_rtr;
-                                        crc_update_en <= 1'b1;
-                                        if (frame_rtr == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_rtr;
-                                        end
-                                    end else begin
-                                        bit_cnt       <= bit_cnt - 6'd1;
-                                        crc_bit_in    <= frame_id[bit_cnt - 6'd1];
-                                        crc_update_en <= 1'b1;
-                                        if (frame_id[bit_cnt - 6'd1] == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_id[bit_cnt - 6'd1];
-                                        end
+                            ST_IDE: begin
+                                if (frame_ide) begin
+                                    state         <= ST_EXT_ID;
+                                    bit_cnt       <= 6'd17;
+                                    crc_bit_in    <= frame_id[17];
+                                    crc_update_en <= 1'b1;
+                                    if (frame_id[17] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_id[17];
                                     end
-                                end
-
-                                ST_EXT_RTR: begin
+                                end else begin
                                     state         <= ST_RESERVED;
-                                    bit_cnt       <= 6'd1;
+                                    bit_cnt       <= 6'd0;
                                     crc_bit_in    <= DOMINANT;
                                     crc_update_en <= 1'b1;
                                     if (DOMINANT == last_stuff_bit)
@@ -556,70 +623,85 @@ module can_bsp (
                                         last_stuff_bit <= DOMINANT;
                                     end
                                 end
+                            end
 
-                                ST_RESERVED: begin
-                                    if (bit_cnt == 6'd0) begin
-                                        state         <= ST_DLC;
-                                        bit_cnt       <= 6'd3;
-                                        crc_bit_in    <= frame_dlc[3];
-                                        crc_update_en <= 1'b1;
-                                        if (frame_dlc[3] == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_dlc[3];
-                                        end
-                                    end else begin
-                                        bit_cnt       <= bit_cnt - 6'd1;
-                                        crc_bit_in    <= DOMINANT;
-                                        crc_update_en <= 1'b1;
-                                        if (DOMINANT == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= DOMINANT;
-                                        end
+                            ST_EXT_ID: begin
+                                if (bit_cnt == 6'd0) begin
+                                    state         <= ST_EXT_RTR;
+                                    bit_cnt       <= 6'd0;
+                                    crc_bit_in    <= frame_rtr;
+                                    crc_update_en <= 1'b1;
+                                    if (frame_rtr == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_rtr;
+                                    end
+                                end else begin
+                                    bit_cnt       <= bit_cnt - 6'd1;
+                                    crc_bit_in    <= frame_id[bit_cnt - 6'd1];
+                                    crc_update_en <= 1'b1;
+                                    if (frame_id[bit_cnt - 6'd1] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_id[bit_cnt - 6'd1];
                                     end
                                 end
+                            end
 
-                                ST_DLC: begin
-                                    if (bit_cnt == 6'd0) begin
-                                        if (!frame_rtr && (eff_dlc > 4'd0)) begin
-                                            state         <= ST_DATA;
-                                            bit_cnt       <= 6'd0;
-                                            crc_bit_in    <= frame_data[63];
-                                            crc_update_en <= 1'b1;
-                                            if (frame_data[63] == last_stuff_bit)
-                                                stuff_count <= stuff_count + 3'd1;
-                                            else begin
-                                                stuff_count    <= 3'd1;
-                                                last_stuff_bit <= frame_data[63];
-                                            end
-                                        end else begin
-                                            state   <= ST_CRC_SEQ;
-                                            bit_cnt <= 6'd14;
-                                            if (crc_value[14] == last_stuff_bit)
-                                                stuff_count <= stuff_count + 3'd1;
-                                            else begin
-                                                stuff_count    <= 3'd1;
-                                                last_stuff_bit <= crc_value[14];
-                                            end
-                                        end
-                                    end else begin
-                                        bit_cnt       <= bit_cnt - 6'd1;
-                                        crc_bit_in    <= frame_dlc[bit_cnt - 6'd1];
+                            ST_EXT_RTR: begin
+                                state         <= ST_RESERVED;
+                                bit_cnt       <= 6'd1;
+                                crc_bit_in    <= DOMINANT;
+                                crc_update_en <= 1'b1;
+                                if (DOMINANT == last_stuff_bit)
+                                    stuff_count <= stuff_count + 3'd1;
+                                else begin
+                                    stuff_count    <= 3'd1;
+                                    last_stuff_bit <= DOMINANT;
+                                end
+                            end
+
+                            ST_RESERVED: begin
+                                if (bit_cnt == 6'd0) begin
+                                    state         <= ST_DLC;
+                                    bit_cnt       <= 6'd3;
+                                    crc_bit_in    <= frame_dlc[3];
+                                    crc_update_en <= 1'b1;
+                                    if (frame_dlc[3] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_dlc[3];
+                                    end
+                                end else begin
+                                    bit_cnt       <= bit_cnt - 6'd1;
+                                    crc_bit_in    <= DOMINANT;
+                                    crc_update_en <= 1'b1;
+                                    if (DOMINANT == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= DOMINANT;
+                                    end
+                                end
+                            end
+
+                            ST_DLC: begin
+                                if (bit_cnt == 6'd0) begin
+                                    if (!frame_rtr && (eff_dlc > 4'd0)) begin
+                                        state         <= ST_DATA;
+                                        bit_cnt       <= 6'd0;
+                                        crc_bit_in    <= frame_data[63];
                                         crc_update_en <= 1'b1;
-                                        if (frame_dlc[bit_cnt - 6'd1] == last_stuff_bit)
+                                        if (frame_data[63] == last_stuff_bit)
                                             stuff_count <= stuff_count + 3'd1;
                                         else begin
                                             stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_dlc[bit_cnt - 6'd1];
+                                            last_stuff_bit <= frame_data[63];
                                         end
-                                    end
-                                end
-
-                                ST_DATA: begin
-                                    if (bit_cnt + 6'd1 >= total_data_bits) begin
+                                    end else begin
                                         state   <= ST_CRC_SEQ;
                                         bit_cnt <= 6'd14;
                                         if (crc_value[14] == last_stuff_bit)
@@ -628,86 +710,96 @@ module can_bsp (
                                             stuff_count    <= 3'd1;
                                             last_stuff_bit <= crc_value[14];
                                         end
-                                    end else begin
-                                        bit_cnt       <= bit_cnt + 6'd1;
-                                        crc_bit_in    <= frame_data[63 - (bit_cnt + 6'd1)];
-                                        crc_update_en <= 1'b1;
-                                        if (frame_data[63 - (bit_cnt + 6'd1)] == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= frame_data[63 - (bit_cnt + 6'd1)];
-                                        end
+                                    end
+                                end else begin
+                                    bit_cnt       <= bit_cnt - 6'd1;
+                                    crc_bit_in    <= frame_dlc[bit_cnt - 6'd1];
+                                    crc_update_en <= 1'b1;
+                                    if (frame_dlc[bit_cnt - 6'd1] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_dlc[bit_cnt - 6'd1];
                                     end
                                 end
+                            end
 
-                                ST_CRC_SEQ: begin
-                                    if (bit_cnt == 6'd0) begin
-                                        state        <= ST_CRC_DELIM;
-                                        bit_cnt      <= 6'd0;
-                                        stuff_en     <= 1'b0;
-                                        insert_stuff <= 1'b0;
-                                    end else begin
-                                        bit_cnt <= bit_cnt - 6'd1;
-                                        if (crc_value[bit_cnt - 6'd1] == last_stuff_bit)
-                                            stuff_count <= stuff_count + 3'd1;
-                                        else begin
-                                            stuff_count    <= 3'd1;
-                                            last_stuff_bit <= crc_value[bit_cnt - 6'd1];
-                                        end
+                            ST_DATA: begin
+                                if (bit_cnt + 6'd1 >= total_data_bits) begin
+                                    state   <= ST_CRC_SEQ;
+                                    bit_cnt <= 6'd14;
+                                    if (crc_value[14] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= crc_value[14];
+                                    end
+                                end else begin
+                                    bit_cnt       <= bit_cnt + 6'd1;
+                                    crc_bit_in    <= frame_data[63 - (bit_cnt + 6'd1)];
+                                    crc_update_en <= 1'b1;
+                                    if (frame_data[63 - (bit_cnt + 6'd1)] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= frame_data[63 - (bit_cnt + 6'd1)];
                                     end
                                 end
-                                default: ;
-                            endcase
+                            end
+
+                            ST_CRC_SEQ: begin
+                                if (bit_cnt == 6'd0) begin
+                                    state        <= ST_CRC_DELIM;
+                                    bit_cnt      <= 6'd0;
+                                    stuff_en     <= 1'b0;
+                                end else begin
+                                    bit_cnt <= bit_cnt - 6'd1;
+                                    if (crc_value[bit_cnt - 6'd1] == last_stuff_bit)
+                                        stuff_count <= stuff_count + 3'd1;
+                                    else begin
+                                        stuff_count    <= 3'd1;
+                                        last_stuff_bit <= crc_value[bit_cnt - 6'd1];
+                                    end
+                                end
+                            end
+
+                            ST_CRC_DELIM: begin
+                                state   <= ST_ACK_SLOT;
+                                bit_cnt <= 6'd0;
+                            end
+
+                            ST_ACK_SLOT: begin
+                                state   <= ST_ACK_DELIM;
+                                bit_cnt <= 6'd0;
+                            end
+
+                            ST_ACK_DELIM: begin
+                                state   <= ST_EOF;
+                                bit_cnt <= 6'd6;
+                            end
+
+                            ST_EOF: begin
+                                if (bit_cnt == 6'd0) begin
+                                    state     <= ST_IFS;
+                                    bit_cnt   <= 6'd2;
+                                    tx_active <= 1'b0;
+                                    tx_rd_en  <= 1'b1;
+                                end else begin
+                                    bit_cnt <= bit_cnt - 6'd1;
+                                end
+                            end
+
+                            default: begin
+                                state <= ST_IDLE;
+                            end
+                        endcase
 
                             if (stuff_en && (stuff_count == 3'd5) &&
                                 (raw_bit == last_stuff_bit)) begin
-                                insert_stuff <= 1'b1;
-                                stuff_count <= 3'd5;
+                                insert_stuff   <= 1'b1;
+                                stuff_count    <= 3'd5;
                                 last_stuff_bit <= raw_bit;
                             end
-
-                        end
-                    end
-                end
-
-                ST_CRC_DELIM: begin
-                    stuff_en     <= 1'b0;
-                    insert_stuff <= 1'b0;
-                    if (bit_tick) begin
-                        state   <= ST_ACK_SLOT;
-                        bit_cnt <= 6'd0;
-                    end
-                end
-
-                ST_ACK_SLOT: begin
-                    stuff_en     <= 1'b0;
-                    insert_stuff <= 1'b0;
-                    if (bit_tick) begin
-                        state   <= ST_ACK_DELIM;
-                        bit_cnt <= 6'd0;
-                    end
-                end
-
-                ST_ACK_DELIM: begin
-                    stuff_en     <= 1'b0;
-                    insert_stuff <= 1'b0;
-                    if (bit_tick) begin
-                        state   <= ST_EOF;
-                        bit_cnt <= 6'd6;
-                    end
-                end
-
-                ST_EOF: begin
-                    stuff_en     <= 1'b0;
-                    insert_stuff <= 1'b0;
-                    if (bit_tick) begin
-                        if (bit_cnt == 6'd0) begin
-                            state    <= ST_IFS;
-                            bit_cnt  <= 6'd2;
-                            tx_rd_en <= 1'b1;
-                        end else begin
-                            bit_cnt <= bit_cnt - 6'd1;
                         end
                     end
                 end
@@ -717,13 +809,21 @@ module can_bsp (
                     insert_stuff <= 1'b0;
                     if (bit_tick) begin
                         if (bit_cnt == 6'd0) begin
-                            tx_success_pulse <= 1'b1;
+                            if (!tx_error_recovery_pending)
+                                tx_success_pulse <= 1'b1;
                             tx_active        <= 1'b0;
-                            bus_idle         <= 1'b1;
                             tx_busy          <= 1'b0;
-                            state            <= ST_IDLE;
-                            bit_cnt          <= 6'd0;
-                            if (tec > 8'd0) tec <= tec - 8'd1;
+                            tx_error_recovery_pending <= 1'b0;
+                            error_flag_monitor_active <= 1'b0;
+                            error_delim_first_sample <= 1'b0;
+                            dominant_after_flag_count <= 5'd0;
+                            if (estat == 2'b01) begin
+                                state   <= ST_SUSPEND;
+                                bit_cnt <= 6'd7;
+                            end else begin
+                                state    <= ST_IDLE;
+                                bus_idle <= 1'b1;
+                            end
                         end else begin
                             bit_cnt <= bit_cnt - 6'd1;
                         end
@@ -733,10 +833,23 @@ module can_bsp (
                 ST_ERROR_FLAG: begin
                     stuff_en     <= 1'b0;
                     insert_stuff <= 1'b0;
+                    if (sample_point && ack_error_count_pending &&
+                        estat == 2'b01 && sampled_bit == DOMINANT)
+                        passive_err_dom <= 1'b1;
                     if (bit_tick) begin
                         if (bit_cnt == 6'd5) begin
+                            if (ack_error_count_pending) begin
+                                if (passive_err_dom ||
+                                    (sample_point && sampled_bit == DOMINANT))
+                                    tx_error_count_pulse <= 1'b1;
+                                ack_error_count_pending <= 1'b0;
+                            end
                             state   <= ST_ERROR_DELIM;
                             bit_cnt <= 6'd7;
+                            error_delim_rec_count <= 4'd0;
+                            error_flag_monitor_active <= 1'b1;
+                            error_delim_first_sample <= 1'b1;
+                            dominant_after_flag_count <= 5'd0;
                         end else begin
                             bit_cnt <= bit_cnt + 6'd1;
                         end
@@ -746,11 +859,28 @@ module can_bsp (
                 ST_ERROR_DELIM: begin
                     stuff_en     <= 1'b0;
                     insert_stuff <= 1'b0;
+                    if (sample_point) begin
+                        if (sampled_bit == DOMINANT) begin
+                            error_delim_rec_count <= 4'd0;
+                        end else if (sampled_bit == RECESSIVE) begin
+                            if (error_delim_rec_count == 4'd7) begin
+                                state     <= ST_IFS;
+                                bit_cnt   <= 6'd2;
+                                tx_active <= 1'b0;
+                            end else begin
+                                error_delim_rec_count <= error_delim_rec_count + 4'd1;
+                            end
+                        end
+                    end
+                end
+
+                ST_SUSPEND: begin
+                    stuff_en     <= 1'b0;
+                    insert_stuff <= 1'b0;
                     if (bit_tick) begin
                         if (bit_cnt == 6'd0) begin
-                            state     <= ST_IFS;
-                            bit_cnt   <= 6'd2;
-                            tx_active <= 1'b0;
+                            state    <= ST_IDLE;
+                            bus_idle <= 1'b1;
                         end else begin
                             bit_cnt <= bit_cnt - 6'd1;
                         end
@@ -762,11 +892,53 @@ module can_bsp (
                 end
             endcase
 
-            
-            if (stuff_error) begin
-                err_ster     <= 1'b1;
-                rx_has_error <= 1'b1;
-                rec          <= (rec <= 8'd247) ? rec + 8'd8 : 8'd255;
+            if (sample_point && (state == ST_ERROR_FLAG) &&
+                !error_flag_passive && (sampled_bit == RECESSIVE)) begin
+                err_berr <= 1'b1;
+                if (error_flag_transmitter) begin
+                    tx_error_plus8_pulse <= 1'b1;
+                    tx_error_pulse <= 1'b1;
+                end else begin
+                    rx_error_plus8_pulse <= 1'b1;
+                end
+            end
+
+            if (error_flag_monitor_active && sample_point &&
+                ((state == ST_ERROR_DELIM) || (state == ST_IFS))) begin
+                if (state == ST_ERROR_DELIM && error_delim_first_sample) begin
+                    if ((sampled_bit == DOMINANT) && !error_flag_transmitter)
+                        rx_error_plus8_pulse <= 1'b1;
+                    error_delim_first_sample <= 1'b0;
+                end
+
+                if (sampled_bit == DOMINANT) begin
+                    if (!error_flag_passive &&
+                        ((dominant_after_flag_count == 5'd13) ||
+                         (dominant_after_flag_count == 5'd21))) begin
+                        if (error_flag_transmitter)
+                            tx_error_plus8_pulse <= 1'b1;
+                        else
+                            rx_error_plus8_pulse <= 1'b1;
+                        dominant_after_flag_count <= 5'd14;
+                    end else if (error_flag_passive &&
+                                 ((dominant_after_flag_count == 5'd7) ||
+                                  (dominant_after_flag_count == 5'd15))) begin
+                        if (error_flag_transmitter)
+                            tx_error_plus8_pulse <= 1'b1;
+                        else
+                            rx_error_plus8_pulse <= 1'b1;
+                        dominant_after_flag_count <= 5'd8;
+                    end else begin
+                        dominant_after_flag_count <= dominant_after_flag_count + 5'd1;
+                    end
+                end else begin
+                    dominant_after_flag_count <= 5'd0;
+                end
+            end
+
+            if (stuff_error && (rx_state != RX_IDLE)) begin
+                err_ster       <= 1'b1;
+                rx_has_error   <= 1'b1;
             end
 
             case (rx_state)
@@ -775,17 +947,23 @@ module can_bsp (
                     rx_ack_drive <= 1'b0;
                     rx_has_error <= 1'b0;
 
-                   
-                    if (sample_point && sampled_bit == DOMINANT) begin
+                    if (sample_point && !error_flag_start_pending &&
+                        (rx_ifs_cnt == 2'd0) &&
+                        (sampled_bit == DOMINANT)) begin
                         rx_state      <= RX_BASE_ID;
                         rx_bit_cnt    <= 6'd10;
+                        rx_error_counted <= 1'b0;
+                        rx_ifs_cnt    <= 2'd0;
                         destuff_en    <= 1'b1;
                         destuff_reset <= 1'b1;
                         rx_crc_calc   <= next_crc15(DOMINANT, 15'd0);
-                    end else if (lback_mode && state == ST_SOF && sample_point) begin
-                        
+                    end else if (lback_mode && !error_flag_start_pending &&
+                                 state == ST_SOF && sample_point &&
+                                 (rx_ifs_cnt == 2'd0)) begin
                         rx_state      <= RX_BASE_ID;
                         rx_bit_cnt    <= 6'd10;
+                        rx_error_counted <= 1'b0;
+                        rx_ifs_cnt    <= 2'd0;
                         destuff_en    <= 1'b1;
                         destuff_reset <= 1'b1;
                         rx_crc_calc   <= next_crc15(DOMINANT, 15'd0);
@@ -820,15 +998,15 @@ module can_bsp (
                 RX_IDE: begin
                     destuff_en <= 1'b1;
                     if (destuffed_bit_valid && !destuff_reset) begin
+                        if (rx_extended_srr_error)
+                            err_fmer <= 1'b1;
                         rx_ide_bit  <= destuffed_bit_out;
                         rx_crc_calc <= next_crc15(destuffed_bit_out, rx_crc_calc);
 
                         if (destuffed_bit_out == 1'b1) begin
-             
                             rx_state   <= RX_EXT_ID;
                             rx_bit_cnt <= 6'd17;
                         end else begin
-                           
                             rx_state   <= RX_RESERVED;
                             rx_bit_cnt <= 6'd0;
                         end
@@ -856,13 +1034,15 @@ module can_bsp (
                         rx_ext_rtr  <= destuffed_bit_out;
                         rx_crc_calc <= next_crc15(destuffed_bit_out, rx_crc_calc);
                         rx_state    <= RX_RESERVED;
-                        rx_bit_cnt  <= 6'd1; 
+                        rx_bit_cnt  <= 6'd1;
                     end
                 end
 
                 RX_RESERVED: begin
                     destuff_en <= 1'b1;
                     if (destuffed_bit_valid && !destuff_reset) begin
+                        if (destuffed_bit_out != DOMINANT)
+                            err_fmer <= 1'b1;
                         rx_crc_calc <= next_crc15(destuffed_bit_out, rx_crc_calc);
                         if (rx_bit_cnt == 6'd0) begin
                             rx_state   <= RX_DLC;
@@ -876,11 +1056,13 @@ module can_bsp (
                 RX_DLC: begin
                     destuff_en <= 1'b1;
                     if (destuffed_bit_valid && !destuff_reset) begin
+                        if ((rx_bit_cnt == 6'd0) &&
+                            ({rx_dlc_reg[3:1], destuffed_bit_out} > 4'd8))
+                            err_fmer <= 1'b1;
                         rx_dlc_reg[rx_bit_cnt] <= destuffed_bit_out;
                         rx_crc_calc            <= next_crc15(destuffed_bit_out, rx_crc_calc);
 
                         if (rx_bit_cnt == 6'd0) begin
-                           
                             if (!(rx_ide_bit ? rx_ext_rtr : rx_srr_rtr) &&
                                 (({rx_dlc_reg[3:1], destuffed_bit_out}) > 4'd0)) begin
                                 rx_state    <= RX_DATA;
@@ -918,7 +1100,7 @@ module can_bsp (
 
                         if (rx_bit_cnt == 6'd0) begin
                             rx_state   <= RX_CRC_DELIM;
-                            destuff_en <= 1'b0; 
+                            destuff_en <= 1'b0;
                         end else begin
                             rx_bit_cnt <= rx_bit_cnt - 6'd1;
                         end
@@ -928,10 +1110,14 @@ module can_bsp (
                 RX_CRC_DELIM: begin
                     destuff_en <= 1'b0;
                     if (sample_point) begin
-                        if (sampled_bit != RECESSIVE)
-                            err_fmer <= 1'b1;
-                        if (rx_crc_error)
+                        if (sampled_bit != RECESSIVE) begin
+                            err_fmer     <= 1'b1;
+                            rx_has_error <= 1'b1;
+                        end
+                        if (rx_crc_error) begin
                             err_crcer    <= 1'b1;
+                            rx_has_error <= 1'b1;
+                        end
 
                         if ((sampled_bit == RECESSIVE) && !rx_crc_error)
                             rx_ack_drive <= 1'b1;
@@ -971,28 +1157,21 @@ module can_bsp (
 
                     if (bit_tick) begin
                         if (rx_bit_cnt == 6'd0) begin
-                           
+                            rx_ifs_cnt <= 2'd3;
                             if (!rx_has_error) begin
                                 rx_frame_valid <= 1'b1;
                                 rx_ok_pulse    <= 1'b1;
 
-                               
                                 if (rx_ide_bit) begin
-                                    
                                     rx_frame_idr <= {rx_base_id, 1'b1, 1'b1, rx_ext_id, rx_ext_rtr};
                                 end else begin
-                                  
                                     rx_frame_idr <= {rx_base_id, rx_srr_rtr, 1'b0, 19'd0};
                                 end
 
-                             
                                 rx_frame_dlcr <= {rx_dlc_reg, 28'd0};
                                 rx_frame_dw1r <= rx_data_reg[63:32];
                                 rx_frame_dw2r <= rx_data_reg[31:0];
 
-                                if (rec > 8'd0) rec <= rec - 8'd1;
-                            end else begin
-                                rec <= (rec <= 8'd247) ? rec + 8'd8 : 8'd255;
                             end
 
                             rx_state <= RX_IDLE;
@@ -1007,21 +1186,60 @@ module can_bsp (
                 end
             endcase
 
-           
+            if (tx_error_detected) begin
+                rx_state          <= RX_IDLE;
+                rx_bit_cnt        <= 6'd0;
+                rx_ack_drive      <= 1'b0;
+                rx_has_error      <= 1'b1;
+                rx_ifs_cnt        <= 2'd3;
+                destuff_en        <= 1'b0;
+                destuff_reset     <= 1'b1;
+                rx_frame_valid    <= 1'b0;
+                rx_ok_pulse       <= 1'b0;
+            end
+
+            if (rx_error_detected) begin
+                rx_error_pulse       <= 1'b1;
+                rx_error_counted     <= 1'b1;
+                rx_has_error         <= 1'b1;
+                rx_state             <= RX_IDLE;
+                rx_ack_drive         <= 1'b0;
+                rx_ifs_cnt           <= 2'd3;
+                destuff_en           <= 1'b0;
+                destuff_reset        <= 1'b1;
+                error_flag_passive   <= (estat == 2'b01);
+                error_flag_transmitter <= 1'b0;
+                error_flag_monitor_active <= 1'b0;
+                error_delim_first_sample <= 1'b0;
+                dominant_after_flag_count <= 5'd0;
+                tx_error_recovery_pending <= 1'b1;
+                ack_error_count_pending <= 1'b0;
+                passive_err_dom      <= 1'b0;
+                error_flag_start_pending <= 1'b1;
+                bus_idle             <= 1'b0;
+                stuff_en             <= 1'b0;
+                insert_stuff         <= 1'b0;
+            end
+
+            if ((error_flag_start_pending || tx_error_detected ||
+                 rx_error_detected) && bit_tick) begin
+                error_flag_start_pending <= 1'b0;
+                error_delim_rec_count <= 4'd0;
+                state <= ST_ERROR_FLAG;
+                bit_cnt <= 6'd0;
+                if (!error_flag_transmitter) begin
+                    tx_active <= 1'b1;
+                    tx_busy <= 1'b0;
+                end
+                bus_idle <= 1'b0;
+            end
+
             if ((state == ST_IDLE) && (rx_state == RX_IDLE) && !tx_frame_avail) begin
                 err_acker <= 1'b0;
                 err_berr  <= 1'b0;
                 err_ster  <= 1'b0;
                 err_fmer  <= 1'b0;
                 err_crcer <= 1'b0;
-            end
-
-           
-            if (arbitration_lost_event) begin
-                rx_state     <= RX_IDLE;
-                rx_has_error <= 1'b0;
-                rx_ack_drive <= 1'b0;
-                destuff_reset <= 1'b1;
             end
         end
     end

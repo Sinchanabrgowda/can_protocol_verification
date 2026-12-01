@@ -14,6 +14,7 @@ class can_ack_dut_seq extends uvm_sequence #(can_sequence_item);
     start_item(req);
 `uvm_info("CAN_ACK_SEQ", "Got grant from CAN sequencer", UVM_LOW)
     req.operation = ACK_DUT_FRAME;
+    req.ack_error = 1'b0;
     finish_item(req);
 `uvm_info("CAN_ACK_SEQ", "ACK request completed", UVM_LOW)
 

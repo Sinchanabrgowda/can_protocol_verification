@@ -1,0 +1,6 @@
+{"vcs1":{"timestamp_begin":1796033971.024342548, "rt":21.79, "ut":19.04, "st":0.86}}
+{"vcselab":{"timestamp_begin":1796033992.909696870, "rt":2.27, "ut":0.30, "st":0.18}}
+{"link":{"timestamp_begin":1796033995.264937712, "rt":0.79, "ut":0.41, "st":0.41}}
+{"SNPS_VCS_INTERNAL_ROOT_START_TIME": 1796033970.384316991}
+{"VCS_COMP_START_TIME": 1796033970.384316991}
+{"VCS_COMP_END_TIME": 1796033998.883507278}

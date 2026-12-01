@@ -71,6 +71,12 @@
         "module",
         18
     ],
+    "error_management_logic": [
+        "error_management_logic",
+        "ajCv4",
+        "module",
+        15
+    ],
     "can_top": [
         "can_top",
         "QIGRV",

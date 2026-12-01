@@ -37,6 +37,7 @@ module can_top (
     wire [3:0]  reg_wstrb;
     wire [31:0] reg_rdata;
     wire        reg_err;
+    wire        reg_wait;
 
     apb_interface #(
         .ADDR_WIDTH(12),
@@ -61,7 +62,8 @@ module can_top (
         .reg_wdata(reg_wdata),
         .reg_wstrb(reg_wstrb),
         .reg_rdata(reg_rdata),
-        .reg_err  (reg_err)
+        .reg_err  (reg_err),
+        .reg_wait (reg_wait)
     );
 
     can_channel_core #(
@@ -77,6 +79,7 @@ module can_top (
         .reg_wstrb (reg_wstrb),
         .reg_rdata (reg_rdata),
         .reg_err   (reg_err),
+        .reg_wait  (reg_wait),
         .can_clk   (can_clk),
         .can_rst_n (can_resetn),
         .can_rx    (can_rx),

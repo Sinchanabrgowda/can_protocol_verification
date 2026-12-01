@@ -1,4 +1,4 @@
-890      
+931      
 0 uvm_macros.svh
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/uvm_macros.svh
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/uvm_macros.svh
@@ -697,6 +697,11 @@
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_ral_sequence/can_tx_arb_seq.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_ral_sequence/can_tx_arb_seq.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_ral_sequence/can_tx_arb_seq.sv
+0 can_ral_sequence/can_tx_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_ral_sequence/can_tx_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_ral_sequence/can_tx_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_ral_sequence/can_tx_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_ral_sequence/can_tx_arb_tb_seq.sv
 0 can_defines.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_defines.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_defines.sv
@@ -805,6 +810,18 @@
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_sequences/can_tx_to_dut_arb_seq.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_sequences/can_tx_to_dut_arb_seq.sv
 0 apb/can_sequences/can_tx_to_dut_arb_seq.sv
+0 can_sequences/can_tx_to_dut_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_sequences/can_tx_to_dut_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_sequences/can_tx_to_dut_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_sequences/can_tx_to_dut_arb_tb_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_sequences/can_tx_to_dut_arb_tb_seq.sv
+0 apb/can_sequences/can_tx_to_dut_arb_tb_seq.sv
+0 can_sequences/can_ack_err_dut_frame.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_sequences/can_ack_err_dut_frame.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_sequences/can_ack_err_dut_frame.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_sequences/can_ack_err_dut_frame.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_sequences/can_ack_err_dut_frame.sv
+0 apb/can_sequences/can_ack_err_dut_frame.sv
 0 can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv
@@ -847,6 +864,18 @@
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_virtual_sequences/can_frame_arb_virtual_seq.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_virtual_sequences/can_frame_arb_virtual_seq.sv
 0 apb/can_virtual_sequences/can_frame_arb_virtual_seq.sv
+0 can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
+0 apb/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
+0 can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
+0 apb/can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
 0 can_test/can_frame_dut_ack_virtual_seq_test.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_test/can_frame_dut_ack_virtual_seq_test.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_test/can_frame_dut_ack_virtual_seq_test.sv
@@ -889,6 +918,18 @@
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_test/can_frame_arb_virtual_seq_test.sv
 0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_test/can_frame_arb_virtual_seq_test.sv
 0 apb/can_test/can_frame_arb_virtual_seq_test.sv
+0 can_test/can_frame_arb_tb_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_test/can_frame_arb_tb_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_test/can_frame_arb_tb_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_test/can_frame_arb_tb_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_test/can_frame_arb_tb_virtual_seq_test.sv
+0 apb/can_test/can_frame_arb_tb_virtual_seq_test.sv
+0 can_test/can_frame_dut_ack_err_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/systemverilog/can_test/can_frame_dut_ack_err_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/can_test/can_frame_dut_ack_err_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/can_test/can_frame_dut_ack_err_virtual_seq_test.sv
+0 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/can_test/can_frame_dut_ack_err_virtual_seq_test.sv
+0 apb/can_test/can_frame_dut_ack_err_virtual_seq_test.sv
 48
 +define+UVM_VCS_RECORD
 +define+UVM_VERDI_VIF_RECORD
@@ -939,7 +980,7 @@ uvm-1.2
 /fetools/synopsys/installed_tools/verdi/verdi/Q-2020.03-SP2-8/share/PLI/VCS/LINUX64/verdi.tab
 can/can_top.sv
 41
-XDG_SESSION_ID=110846
+XDG_SESSION_ID=112086
 XDG_RUNTIME_DIR=/run/user/6110
 XDG_DATA_DIRS=/home/sinchanabr/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share
 VMR_MODE_FLAG=64
@@ -956,9 +997,9 @@ VCS_ARG_ADDED_FOR_TMP=1
 VCS_ARCH=linux64
 UNAME=/bin/uname
 TOOL_HOME=/fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64
-SSH_TTY=/dev/pts/559
-SSH_CONNECTION=106.51.38.11 57298 192.168.1.16 22
-SSH_CLIENT=106.51.38.11 57298 22
+SSH_TTY=/dev/pts/233
+SSH_CONNECTION=106.51.38.11 56911 192.168.1.16 22
+SSH_CLIENT=106.51.38.11 56911 22
 SSH_ASKPASS=/usr/libexec/openssh/gnome-ssh-askpass
 SPYGLASS_HOME=/fetools/synopsys/installed_tools/spyglass/S-2021.09-SP1/SPYGLASS_HOME
 SNPSLMD_QUEUE=true
@@ -981,7 +1022,9 @@ GROUP=sinchanabr
 FORMALITY=/fetools/synopsys/installed_tools/Formality/fm/S-2021.06-SP2
 DC_HOME=/fetools/synopsys/installed_tools/syn/S-2021.06-SP4
 0
-241
+248
+1796029204 can/can_test/can_frame_dut_ack_err_virtual_seq_test.sv
+1795685395 can/can_test/can_frame_arb_tb_virtual_seq_test.sv
 1795683128 can/can_test/can_frame_arb_virtual_seq_test.sv
 1795596544 can/can_test/can_ext_frame_loopback_virtual_seq_test.sv
 1795515831 can/can_test/can_frame_loopback_virtual_seq_test.sv
@@ -989,6 +1032,8 @@ DC_HOME=/fetools/synopsys/installed_tools/syn/S-2021.06-SP4
 1794908527 can/can_test/can_std_frame_rx_ack_virtual_seq_test.sv
 1794905716 can/can_test/can_ext_frame_dut_ack_virtual_seq_test.sv
 1794569953 can/can_test/can_frame_dut_ack_virtual_seq_test.sv
+1796029995 can/can_virtual_sequences/can_frame_dut_ack_err_virtual_seq.sv
+1795685514 can/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv
 1795676272 can/can_virtual_sequences/can_frame_arb_virtual_seq.sv
 1795596512 can/can_virtual_sequences/can_ext_frame_loopback_virtual_seq.sv
 1795513157 can/can_virtual_sequences/can_frame_loopback_virtual_seq.sv
@@ -996,26 +1041,29 @@ DC_HOME=/fetools/synopsys/installed_tools/syn/S-2021.06-SP4
 1794909357 can/can_virtual_sequences/can_std_frame_rx_ack_virtual_seq.sv
 1794905534 can/can_virtual_sequences/can_ext_frame_dut_ack_virtual_seq.sv
 1793613684 can/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv
-1795602502 can/can_sequences/can_tx_to_dut_arb_seq.sv
+1796116480 can/can_sequences/can_ack_err_dut_frame.sv
+1795685315 can/can_sequences/can_tx_to_dut_arb_tb_seq.sv
+1795684163 can/can_sequences/can_tx_to_dut_arb_seq.sv
 1795510094 can/can_sequences/can_drive_ext_frame.sv
 1793613077 can/can_sequences/can_drive_basic_frame.sv
 1794904654 can/can_sequences/can_ext_frame_ack_seq.sv
-1793613064 can/can_sequences/can_ack_dut_frame.sv
+1796116504 can/can_sequences/can_ack_dut_frame.sv
 1793613050 can/can_sequences/basic_can_sequence.sv
 1794999210 can/can_env.sv
 1793612870 can/can_virtual_sequencer.sv
 1795515801 can/can_scoreboard.sv
 1793614947 can/can_subscriber.sv
 1794999146 can/can_agent.sv
-1795683680 can/can_passive_monitor.sv
+1796037576 can/can_passive_monitor.sv
 1794997456 can/can_active_monitor.sv
-1794995670 can/can_driver.sv
+1796116809 can/can_driver.sv
 1793612783 can/can_sequencer.sv
 1794568519 can/can_sequence_item.sv
 1794567961 can/can_timing_config.sv
 1794568508 can/can_defines.sv
-1795676331 can/can_pkg.sv
-1795602418 apb/can_ral_sequence/can_tx_arb_seq.sv
+1796029266 can/can_pkg.sv
+1795685261 apb/can_ral_sequence/can_tx_arb_tb_seq.sv
+1795684343 apb/can_ral_sequence/can_tx_arb_seq.sv
 1795597089 apb/can_ral_sequence/can_tx_ext_loopback_seq.sv
 1795516339 apb/can_ral_sequence/can_tx_basic_loopback_seq.sv
 1795510048 apb/can_ral_sequence/can_ext_rx_basic_seq.sv
@@ -1031,30 +1079,30 @@ DC_HOME=/fetools/synopsys/installed_tools/syn/S-2021.06-SP4
 1794566967 apb/apb_active_monitor.sv
 1794984330 apb/apb_driver.sv
 1793611897 apb/apb_sequence_item.sv
-1795602454 apb/apb_pkg.sv
+1795685282 apb/apb_pkg.sv
 1793612962 can/can_interface.sv
 1794479981 apb/apb_interface.sv
-1794481558 ../rtl/top/can_top.v
-1794481402 ../rtl/can_channel/can_channel_core.v
-1794481427 ../rtl/error_management/error_management_logic.v
-1794481594 ../rtl/tx_path/can_tx_path_core.v
+1796115813 ../rtl/top/can_top.v
+1796114913 ../rtl/can_channel/can_channel_core.v
+1796115020 ../rtl/error_management/error_management_logic.v
+1796115907 ../rtl/tx_path/can_tx_path_core.v
 1794481607 ../rtl/tx_path/tx_fifo.v
 1795512331 ../rtl/tx_path/crc_gen.v
-1795502040 ../rtl/tx_path/can_bsp.v
+1796115939 ../rtl/tx_path/can_bsp.v
 1794481500 ../rtl/rx_path/rx_path_top.v
 1794481487 ../rtl/rx_path/rx_fifo.v
 1795168856 ../rtl/rx_path/crc_check.v
-1794481464 ../rtl/rx_path/bit_destuff.v
+1796115345 ../rtl/rx_path/bit_destuff.v
 1794481456 ../rtl/rx_path/acceptance_filter.v
-1794481441 ../rtl/fifo/can_fifo.v
-1794481415 ../rtl/can_reg_file/can_reg_file.v
-1794481383 ../rtl/bit_timing_engine/can_btl_top.v
-1794481373 ../rtl/bit_timing_engine/can_bit_timing_logic.v
+1796115089 ../rtl/fifo/can_fifo.v
+1796114944 ../rtl/can_reg_file/can_reg_file.v
+1796114785 ../rtl/bit_timing_engine/can_btl_top.v
+1796114675 ../rtl/bit_timing_engine/can_bit_timing_logic.v
 1794481357 ../rtl/bit_timing_engine/can_baud_gen.v
 1794481517 ../rtl/synchronizers/two_ff_synchronizer.v
 1794481526 ../rtl/synchronizers/pulse_synchronizer.v
 1794481537 ../rtl/synchronizers/reset_synchronizer.v
-1794481333 ../rtl/apb_interface/apb_interface.v
+1796114412 ../rtl/apb_interface/apb_interface.v
 1631418288 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/uvm_verdi_pli.svh
 1630405584 /fetools/synopsys/installed_tools/verdi/verdi/Q-2020.03-SP2-8/share/PLI/VCS/include/verdi_trans_recorder_dpi.svh
 1631418288 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/uvm_verdi_reg_recording.sv
@@ -1216,7 +1264,7 @@ DC_HOME=/fetools/synopsys/installed_tools/syn/S-2021.06-SP4
 1631418287 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/macros/uvm_global_defines.svh
 1631418287 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/macros/uvm_version_defines.svh
 1631418288 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/uvm_macros.svh
-1795684089 can/can_top.sv
+1796117169 can/can_top.sv
 1631418287 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/uvm_custom_install_verdi_recorder.sv
 1631418287 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/verdi/uvm_custom_install_verdi_recorder.sv
 1631418287 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/vcs/uvm_custom_install_vcs_recorder.sv
@@ -1230,5 +1278,5 @@ DC_HOME=/fetools/synopsys/installed_tools/syn/S-2021.06-SP4
 1631416743 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/lib/liberrorinf.so
 1631416702 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/lib/libsnpsmalloc.so
 1631416739 /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/lib/libvfs.so
-1795684120 simv.daidir
+1796117203 simv.daidir
 -1 partitionlib
