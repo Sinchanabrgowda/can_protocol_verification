@@ -1,17 +1,19 @@
-
 module can_bit_timing_logic (
     input  wire       can_clk,
     input  wire       can_rst_n_sync,
+
     input  wire       config_mode,
     input  wire       tq_tick,
+
     input  wire [3:0] tseg1,
     input  wire [2:0] tseg2,
     input  wire [1:0] sjw,
+
     input  wire       rx_sync,
-    input  wire       bus_idle,
-    input  wire       tx_active,
+    input  wire       bus_idle,     // from BSP
+    input  wire       tx_active,    // from BSP
     input  wire       tx_start_of_frame,
-    input  wire       tx_bit,
+    input  wire       tx_bit,       // bit being transmitted
 
     output wire       hard_sync_pulse,
     output reg        resync_pulse,
@@ -64,7 +66,7 @@ module can_bit_timing_logic (
 
     reg [1:0] present_seg;
 
-    wire rx_sof_edge = dominant_edge && (bus_idle || present_seg == SEG_IDLE) && !(tx_active && (tx_bit == DOMINANT));
+    wire rx_sof_edge  = dominant_edge && (bus_idle || present_seg == SEG_IDLE) && !(tx_active && (tx_bit == DOMINANT));
     wire tx_sof_request_edge = tx_start_of_frame && !tx_start_of_frame_q;
     wire hard_sync_now = tx_sof_request_edge || rx_sof_edge;
     assign hard_sync_pulse = hard_sync_now;
@@ -77,7 +79,7 @@ module can_bit_timing_logic (
     wire new_edge = sync_edge;
     wire edge_available = edge_pending || new_edge;
 
-    reg [4:0] tq_count;
+    reg [4:0] tq_count;      // TQs already completed in this segment
     reg [4:0] cur_tseg1;
     reg [4:0] cur_tseg2;
     reg       sync_done_this_bit;
@@ -150,11 +152,9 @@ module can_bit_timing_logic (
         if (tq_tick) begin
             case (present_seg)
                 SEG_IDLE: begin
-                    if (!bus_idle) begin
-                        next_seg                = SEG_SYNC;
-                        next_tq_count           = 5'd0;
-                        next_sync_done_this_bit = 1'b0;
-                    end
+                    next_seg                = SEG_TSEG1;
+                    next_tq_count           = 5'd0;
+                    next_sync_done_this_bit = 1'b0;
                 end
 
                 SEG_SYNC: begin
@@ -260,3 +260,4 @@ module can_bit_timing_logic (
     end
 
 endmodule
+

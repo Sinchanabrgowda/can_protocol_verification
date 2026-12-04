@@ -32,7 +32,18 @@ class apb_passive_monitor extends uvm_monitor;
         tr.pprot = vif.monitor_cb.s_apb_pprot;
         tr.prdata = vif.monitor_cb.s_apb_prdata;
         tr.pslverr = vif.monitor_cb.s_apb_pslverr;
-        analysis_port.write(tr);
+`uvm_info("APB_MON",
+        $sformatf("APB Transfer: %s | ADDR=0x%0h | WDATA=0x%0h | RDATA=0x%0h | STRB=0x%0h | PROT=0x%0h | PSLVERR=%0b",
+          tr.pwrite ? "WRITE" : "READ",
+          tr.paddr,
+          tr.pwdata,
+          tr.prdata,
+          tr.pstrb,
+          tr.pprot,
+          tr.pslverr),
+        UVM_MEDIUM)
+      
+  analysis_port.write(tr);
       end
     end
   endtask

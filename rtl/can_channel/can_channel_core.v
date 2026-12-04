@@ -1,4 +1,3 @@
-
 module can_channel_core #(
     parameter TX_FIFO_DEPTH = 4,
     parameter RX_FIFO_DEPTH = 4
@@ -26,7 +25,6 @@ module can_channel_core #(
 
     wire can_clk_rst_n;
     wire srst;
-
     reset_synchronizer can_reset_sync (
         .clk        (can_clk),
         .rst_n_async(can_rst_n),
@@ -35,7 +33,6 @@ module can_channel_core #(
 
     wire srst_can;
     wire can_engine_rst_n = can_clk_rst_n && !srst_can;
-
     pulse_synchronizer srst_sync (
         .src_clk  (pclk),
         .src_rst_n(presetn),
@@ -129,7 +126,6 @@ module can_channel_core #(
     wire status_snapshot_read = reg_rd_en &&
                                 ((reg_addr == 12'h010) ||
                                  (reg_addr == 12'h018));
-
     assign reg_wait = status_snapshot_read && !status_snapshot_valid_p;
 
     always @(posedge pclk or negedge presetn) begin
@@ -262,7 +258,6 @@ module can_channel_core #(
     );
 
     wire sync_rx_oflw;
-
     pulse_synchronizer rx_oflw_sync (
         .src_clk(can_clk), .src_rst_n(can_engine_rst_n), .src_pulse(rx_overflow),
         .dst_clk(pclk),    .dst_rst_n(presetn),        .dst_pulse(sync_rx_oflw)
@@ -275,43 +270,34 @@ module can_channel_core #(
     two_ff_synchronizer #(.WIDTH(1), .INIT_VALUE(1'b0)) tx_busy_sync (
         .clk(pclk), .rst_n_sync(presetn), .async_in(bsp_tx_busy), .sync_out(sync_tx_busy)
     );
-
     two_ff_synchronizer #(.WIDTH(1), .INIT_VALUE(1'b1)) bus_idle_sync (
         .clk(pclk), .rst_n_sync(presetn), .async_in(bsp_bus_idle), .sync_out(sync_bus_idle)
     );
-
     two_ff_synchronizer #(.WIDTH(1), .INIT_VALUE(1'b0)) bus_off_sync_inst (
         .clk(pclk), .rst_n_sync(presetn), .async_in(eml_bus_off), .sync_out(sync_bus_off)
     );
-
     two_ff_synchronizer #(.WIDTH(1), .INIT_VALUE(1'b0)) errwrn_sync (
         .clk(pclk), .rst_n_sync(presetn), .async_in(eml_errwrn), .sync_out(sync_errwrn)
     );
-
     two_ff_synchronizer #(.WIDTH(1), .INIT_VALUE(1'b0)) rx_fifo_full_sync (
         .clk(pclk), .rst_n_sync(presetn), .async_in(rx_fifo_full), .sync_out(sync_rx_fifo_full)
     );
-
     pulse_synchronizer acker_sync (
         .src_clk(can_clk), .src_rst_n(can_engine_rst_n), .src_pulse(bsp_err_acker),
         .dst_clk(pclk),    .dst_rst_n(presetn),           .dst_pulse(sync_err_acker)
     );
-
     pulse_synchronizer berr_sync (
         .src_clk(can_clk), .src_rst_n(can_engine_rst_n), .src_pulse(bsp_err_berr),
         .dst_clk(pclk),    .dst_rst_n(presetn),           .dst_pulse(sync_err_berr)
     );
-
     pulse_synchronizer ster_sync (
         .src_clk(can_clk), .src_rst_n(can_engine_rst_n), .src_pulse(bsp_err_ster),
         .dst_clk(pclk),    .dst_rst_n(presetn),           .dst_pulse(sync_err_ster)
     );
-
     pulse_synchronizer fmer_sync (
         .src_clk(can_clk), .src_rst_n(can_engine_rst_n), .src_pulse(bsp_err_fmer),
         .dst_clk(pclk),    .dst_rst_n(presetn),           .dst_pulse(sync_err_fmer)
     );
-
     pulse_synchronizer crcer_sync (
         .src_clk(can_clk), .src_rst_n(can_engine_rst_n), .src_pulse(bsp_err_crcer),
         .dst_clk(pclk),    .dst_rst_n(presetn),           .dst_pulse(sync_err_crcer)
@@ -372,6 +358,7 @@ module can_channel_core #(
         .tx_hpb_full     (1'b0),
         .rx_not_empty    (rx_not_empty),
         .rx_fifo_full    (sync_rx_fifo_full),
+        .rx_overflow     (sync_rx_oflw),
         .rx_underflow    (rx_underflow),
         .rx_ok           (sync_rx_ok),
         .tx_ok           (sync_tx_ok),
@@ -397,29 +384,30 @@ module can_channel_core #(
     wire [28:0] tx_wr_id_packed = tx_ide ? {tx_id, tx_ext_id} : {18'd0, tx_id};
     wire [63:0] tx_wr_data_packed = {tx_data0, tx_data1};
 
+
     wire        rx_in_muxed = lback ? can_tx_bit : can_rx;
     wire        sampled_bit_raw;
 
     wire        sampled_bit_effective = lback ? can_tx_bit : sampled_bit_raw;
 
     can_btl_top u_btl (
-        .can_clk          (can_clk),
-        .can_rst_n        (can_engine_rst_n),
-        .config_mode      (config_mode),
-        .brp              (brp),
-        .tseg1            (tseg1),
-        .tseg2            (tseg2),
-        .sjw              (sjw),
-        .rx_in            (rx_in_muxed),
-        .bus_idle         (bsp_bus_idle),
-        .tx_active        (bsp_tx_active),
+        .can_clk        (can_clk),
+        .can_rst_n      (can_engine_rst_n),
+        .config_mode    (config_mode),
+        .brp            (brp),
+        .tseg1          (tseg1),
+        .tseg2          (tseg2),
+        .sjw            (sjw),
+        .rx_in          (rx_in_muxed),
+        .bus_idle       (bsp_bus_idle),
+        .tx_active      (bsp_tx_active),
         .tx_start_of_frame(bsp_tx_start_of_frame),
-        .tx_bit           (can_tx_bit),
-        .hard_sync_pulse  (),
-        .resync_pulse     (),
-        .sample_point     (sample_point),
-        .sampled_bit      (sampled_bit_raw),
-        .bit_tick         (bit_tick)
+        .tx_bit         (can_tx_bit),
+        .hard_sync_pulse(),
+        .resync_pulse   (),
+        .sample_point   (sample_point),
+        .sampled_bit    (sampled_bit_raw),
+        .bit_tick       (bit_tick)
     );
 
     can_tx_path_core #(.FIFO_ADDR_WIDTH(TX_FIFO_ADDR_WIDTH)) u_tx_path_core (
@@ -476,42 +464,43 @@ module can_channel_core #(
         .pclk               (pclk),
         .presetn            (presetn),
         .rx_pop             (rx_pop),
-        .rx_idr              (rx_idr_host),
-        .rx_dlcr             (rx_dlcr_host),
-        .rx_dw1r             (rx_dw1r_host),
-        .rx_dw2r             (rx_dw2r_host),
-        .rx_empty            (rx_empty),
-        .rx_not_empty        (rx_not_empty),
-        .rx_fifo_full        (rx_fifo_full),
-        .rx_underflow_pulse  (rx_underflow),
-        .uaf                 (afr_uaf),
-        .afmr1               (afmr1),
-        .afir1               (afir1),
-        .afmr2               (afmr2),
-        .afir2               (afir2),
-        .afmr3               (afmr3),
-        .afir3               (afir3),
-        .afmr4               (afmr4),
-        .afir4               (afir4),
-        .can_clk             (can_clk),
-        .can_rst_n_sync      (can_engine_rst_n),
-        .sample_point        (sample_point),
-        .sampled_bit         (sampled_bit_effective),
-        .destuff_en           (destuff_en),
-        .destuff_reset        (destuff_reset),
-        .destuffed_bit_out    (destuffed_bit_out),
-        .destuffed_bit_valid  (destuffed_bit_valid),
-        .stuff_bit_dropped    (stuff_bit_dropped),
-        .stuff_error          (stuff_error),
-        .rx_frame_valid       (rx_frame_valid),
-        .rx_frame_idr         (rx_frame_idr),
-        .rx_frame_dlcr        (rx_frame_dlcr),
-        .rx_frame_dw1r        (rx_frame_dw1r),
-        .rx_frame_dw2r        (rx_frame_dw2r),
-        .rx_frame_accepted    (rx_frame_accepted),
-        .rx_overflow_pulse    (rx_overflow)
+        .rx_idr             (rx_idr_host),
+        .rx_dlcr            (rx_dlcr_host),
+        .rx_dw1r            (rx_dw1r_host),
+        .rx_dw2r            (rx_dw2r_host),
+        .rx_empty           (rx_empty),
+        .rx_not_empty       (rx_not_empty),
+        .rx_fifo_full       (rx_fifo_full),
+        .rx_underflow_pulse (rx_underflow),
+        .uaf                (afr_uaf),
+        .afmr1              (afmr1),
+        .afir1              (afir1),
+        .afmr2              (afmr2),
+        .afir2              (afir2),
+        .afmr3              (afmr3),
+        .afir3              (afir3),
+        .afmr4              (afmr4),
+        .afir4              (afir4),
+        .can_clk            (can_clk),
+        .can_rst_n_sync     (can_engine_rst_n),
+        .sample_point       (sample_point),
+        .sampled_bit        (sampled_bit_effective),
+        .destuff_en         (destuff_en),
+        .destuff_reset      (destuff_reset),
+        .destuffed_bit_out  (destuffed_bit_out),
+        .destuffed_bit_valid(destuffed_bit_valid),
+        .stuff_bit_dropped  (stuff_bit_dropped),
+        .stuff_error        (stuff_error),
+        .rx_frame_valid     (rx_frame_valid),
+        .rx_frame_idr       (rx_frame_idr),
+        .rx_frame_dlcr      (rx_frame_dlcr),
+        .rx_frame_dw1r      (rx_frame_dw1r),
+        .rx_frame_dw2r      (rx_frame_dw2r),
+        .rx_frame_accepted  (rx_frame_accepted),
+        .rx_overflow_pulse  (rx_overflow)
     );
 
-    assign can_tx = lback ? 1'b1 : can_tx_bit;
+    assign can_tx = lback ? 1'b1 : can_tx_bit; // In loopback, don't drive bus
 
 endmodule
+

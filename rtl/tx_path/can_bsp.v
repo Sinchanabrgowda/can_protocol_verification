@@ -1,8 +1,8 @@
-
 module can_bsp (
     input  wire        can_clk,
     input  wire        can_rst_n_sync,
 
+   
     input  wire        sample_point,
     input  wire        sampled_bit,
     input  wire        bit_tick,
@@ -11,10 +11,12 @@ module can_bsp (
     output wire        can_tx_bit,
     output wire        tx_start_of_frame,
 
-    input  wire        cen,
-    input  wire        lback_mode,
-    input  wire        sleep_mode,
+    
+    input  wire        cen,         
+    input  wire        lback_mode,   
+    input  wire        sleep_mode,    
 
+  
     input  wire        tx_frame_avail,
     input  wire [28:0] tx_rd_id,
     input  wire        tx_rd_ide,
@@ -23,11 +25,13 @@ module can_bsp (
     input  wire [63:0] tx_rd_data,
     output reg         tx_rd_en,
 
+   
     output reg         crc_clear,
     output reg         crc_update_en,
     output reg         crc_bit_in,
     input  wire [14:0] crc_value,
 
+   
     input  wire        destuffed_bit_out,
     input  wire        destuffed_bit_valid,
     input  wire        stuff_bit_dropped,
@@ -35,11 +39,13 @@ module can_bsp (
     output reg         destuff_en,
     output reg         destuff_reset,
 
+   
     output reg         rx_frame_valid,
     output reg  [31:0] rx_frame_idr,
     output reg  [31:0] rx_frame_dlcr,
     output reg  [31:0] rx_frame_dw1r,
     output reg  [31:0] rx_frame_dw2r,
+
 
     output reg         tx_success_pulse,
     output reg         tx_error_pulse,
@@ -48,7 +54,8 @@ module can_bsp (
     output reg         rx_ok_pulse,
     output reg         tx_busy,
 
-    input  wire [1:0]  estat,
+  
+    input  wire [1:0]  estat,         
     input  wire        bus_off,
 
     output reg         err_acker,
@@ -57,16 +64,20 @@ module can_bsp (
     output reg         err_fmer,
     output reg         err_crcer,
 
+   
     output reg         rec_11bit_pulse,
+   
     output reg         rx_error_pulse,
     output reg         tx_error_plus8_pulse,
     output reg         rx_error_plus8_pulse,
+ 
     output reg         passive_err_dom
 );
 
     localparam DOMINANT  = 1'b0;
     localparam RECESSIVE = 1'b1;
 
+   
     localparam [4:0]
         ST_IDLE        = 5'd0,
         ST_SOF         = 5'd1,
@@ -86,8 +97,8 @@ module can_bsp (
         ST_IFS         = 5'd15,
         ST_ERROR_FLAG  = 5'd16,
         ST_ERROR_DELIM = 5'd17,
-        ST_SUSPEND     = 5'd18;
-
+        ST_SUSPEND     = 5'd18;  
+  
     localparam [4:0]
         RX_IDLE        = 5'd0,
         RX_SOF         = 5'd1,
@@ -103,11 +114,12 @@ module can_bsp (
         RX_CRC_DELIM   = 5'd11,
         RX_ACK_SLOT    = 5'd12,
         RX_ACK_DELIM   = 5'd13,
-        RX_EOF          = 5'd14;
+        RX_EOF         = 5'd14;
 
     reg [4:0] state;
     reg [5:0] bit_cnt;
 
+  
     reg [28:0] frame_id;
     reg        frame_ide;
     reg        frame_rtr;
@@ -115,18 +127,20 @@ module can_bsp (
     reg [63:0] frame_data;
 
     wire [3:0] eff_dlc = (frame_dlc > 4'd8) ? 4'd8 : frame_dlc;
-    wire [6:0] total_data_bits = {eff_dlc, 3'b000};
-
+    wire [6:0] total_data_bits = {eff_dlc, 3'b000}; 
+  
     reg       stuff_en;
     reg [2:0] stuff_count;
     reg       last_stuff_bit;
     reg       insert_stuff;
 
+ 
     reg raw_bit;
     reg in_arbitration;
     reg check_bit_error;
     reg check_ack;
 
+   
     reg [4:0]  rx_state;
     reg [5:0]  rx_bit_cnt;
     reg [10:0] rx_base_id;
@@ -151,15 +165,19 @@ module can_bsp (
     reg [3:0]  error_delim_rec_count;
     reg [4:0]  dominant_after_flag_count;
 
+   
     reg [3:0]  idle_rec_cnt;
     reg [1:0]  rx_ifs_cnt;
+    reg        bus_integrated;
+    reg        bus_off_q;
 
     wire [3:0] rx_eff_dlc = (rx_dlc_reg > 4'd8) ? 4'd8 : rx_dlc_reg;
     wire [6:0] rx_total_data_bits = {rx_eff_dlc, 3'b000};
     wire tx_frame_start_eligible = (state == ST_IDLE) && tx_frame_avail &&
                                    (lback_mode ||
                                     (bus_idle && (rx_ifs_cnt == 2'd0))) &&
-                                   !bus_off && cen && !error_flag_start_pending;
+                                   !bus_off && cen && !error_flag_start_pending &&
+                                   (lback_mode || bus_integrated);
     assign tx_start_of_frame = tx_frame_start_eligible;
 
     wire rx_crc_error;
@@ -172,21 +190,12 @@ module can_bsp (
 
     wire rx_format_error =
         sample_point &&
-        (((rx_state == RX_CRC_DELIM) && ((sampled_bit != RECESSIVE) || rx_crc_error)) ||
+        (((rx_state == RX_CRC_DELIM) && !stuff_bit_dropped &&
+          ((sampled_bit != RECESSIVE) || rx_crc_error)) ||
          ((rx_state == RX_ACK_DELIM) && (sampled_bit != RECESSIVE)) ||
          ((rx_state == RX_EOF) && (sampled_bit != RECESSIVE)));
-    wire rx_reserved_error = (rx_state == RX_RESERVED) && destuffed_bit_valid &&
-                             !destuff_reset && (destuffed_bit_out != DOMINANT);
-    wire rx_extended_srr_error = (rx_state == RX_IDE) && destuffed_bit_valid &&
-                                 !destuff_reset && (destuffed_bit_out == RECESSIVE) &&
-                                 (rx_srr_rtr != RECESSIVE);
-    wire rx_dlc_error = (rx_state == RX_DLC) && destuffed_bit_valid &&
-                        !destuff_reset && (rx_bit_cnt == 6'd0) &&
-                        ({rx_dlc_reg[3:1], destuffed_bit_out} > 4'd8);
     wire rx_protocol_error = (rx_state != RX_IDLE) &&
-                             (stuff_error || rx_format_error ||
-                              rx_reserved_error || rx_extended_srr_error ||
-                              rx_dlc_error);
+                             (stuff_error || rx_format_error);
     wire tx_error_detected = sample_point && tx_active &&
         ((in_arbitration &&
           (((can_tx_bit == RECESSIVE) && (sampled_bit == DOMINANT) && insert_stuff) ||
@@ -198,6 +207,7 @@ module can_bsp (
     wire rx_error_detected = rx_protocol_error && !rx_error_counted &&
                              !tx_active && !bus_off;
 
+ 
     function automatic [14:0] next_crc15(input b, input [14:0] current_crc);
         reg d;
         begin
@@ -220,11 +230,13 @@ module can_bsp (
         end
     endfunction
 
+   
     wire tx_out_bit = bus_off ? RECESSIVE :
                       (state != ST_IDLE) ? (insert_stuff ? ~last_stuff_bit : raw_bit) :
                       (rx_ack_drive) ? DOMINANT : RECESSIVE;
     assign can_tx_bit = tx_out_bit;
 
+  
     always @(*) begin
         raw_bit         = RECESSIVE;
         in_arbitration  = 1'b0;
@@ -310,6 +322,7 @@ module can_bsp (
                 raw_bit = RECESSIVE;
             end
 
+            
             ST_ERROR_FLAG: begin
                 raw_bit = error_flag_passive ? RECESSIVE : DOMINANT;
             end
@@ -318,6 +331,7 @@ module can_bsp (
                 raw_bit = RECESSIVE;
             end
 
+            
             ST_SUSPEND: begin
                 raw_bit = RECESSIVE;
             end
@@ -328,6 +342,7 @@ module can_bsp (
         endcase
     end
 
+   
     always @(posedge can_clk) begin
         if (!can_rst_n_sync || !cen) begin
             state            <= ST_IDLE;
@@ -386,6 +401,8 @@ module can_bsp (
 
             idle_rec_cnt <= 4'd0;
             rx_ifs_cnt   <= 2'd0;
+            bus_integrated <= 1'b0;
+            bus_off_q    <= 1'b0;
 
             frame_id   <= 29'd0;
             frame_ide  <= 1'b0;
@@ -407,13 +424,20 @@ module can_bsp (
             rx_error_pulse   <= 1'b0;
             tx_error_plus8_pulse <= 1'b0;
             rx_error_plus8_pulse <= 1'b0;
-            if (sample_point) begin
-                if (sampled_bit == RECESSIVE) begin
+            err_acker <= 1'b0;
+            err_berr  <= 1'b0;
+            err_ster  <= 1'b0;
+            err_fmer  <= 1'b0;
+            err_crcer <= 1'b0;
+            bus_off_q <= bus_off;
+           
+          if (sampled_bit == RECESSIVE) begin
                     if ((rx_state == RX_IDLE) && (rx_ifs_cnt != 2'd0))
                         rx_ifs_cnt <= rx_ifs_cnt - 2'd1;
                     if (idle_rec_cnt == 4'd10) begin
                         rec_11bit_pulse <= 1'b1;
-                        idle_rec_cnt    <= 4'd0;
+                        idle_rec_cnt    <= 4'd0; 
+                        bus_integrated  <= 1'b1;
                     end else begin
                         idle_rec_cnt <= idle_rec_cnt + 4'd1;
                     end
@@ -422,12 +446,14 @@ module can_bsp (
                     if ((rx_state == RX_IDLE) && (rx_ifs_cnt != 2'd0))
                         rx_ifs_cnt <= 2'd3;
                 end
-            end
+            //end
 
+            
             if (sample_point && tx_active) begin
                 if (in_arbitration) begin
                     if (can_tx_bit == RECESSIVE && sampled_bit == DOMINANT) begin
                         if (insert_stuff) begin
+                            
                             tx_error_pulse <= 1'b1;
                             err_ster       <= 1'b1;
                             tx_error_recovery_pending <= 1'b1;
@@ -439,6 +465,7 @@ module can_bsp (
                             insert_stuff   <= 1'b0;
                             error_flag_start_pending <= 1'b1;
                         end else begin
+                         
                             tx_arblst_pulse <= 1'b1;
                             tx_active       <= 1'b0;
                             tx_busy         <= 1'b0;
@@ -446,8 +473,10 @@ module can_bsp (
                             insert_stuff    <= 1'b0;
                             state           <= ST_IDLE;
                             bus_idle        <= 1'b0;
+                      
                         end
                     end else if (can_tx_bit == DOMINANT && sampled_bit == RECESSIVE) begin
+                       
                         tx_error_pulse <= 1'b1;
                         tx_error_count_pulse <= 1'b1;
                         tx_error_recovery_pending <= 1'b1;
@@ -462,6 +491,7 @@ module can_bsp (
                     end
                 end else if (check_ack) begin
                     if (sampled_bit == RECESSIVE && !lback_mode) begin
+                  
                         tx_error_pulse <= 1'b1;
                         err_acker      <= 1'b1;
                         tx_error_recovery_pending <= 1'b1;
@@ -481,6 +511,7 @@ module can_bsp (
                     end
                 end else if (check_bit_error) begin
                     if (can_tx_bit != sampled_bit) begin
+                   
                         tx_error_pulse <= 1'b1;
                         tx_error_count_pulse <= 1'b1;
                         tx_error_recovery_pending <= 1'b1;
@@ -496,6 +527,7 @@ module can_bsp (
                 end
             end
 
+           
             case (state)
                 ST_IDLE: begin
                     bus_idle     <= (rx_state == RX_IDLE);
@@ -534,6 +566,7 @@ module can_bsp (
                 ST_CRC_SEQ, ST_CRC_DELIM, ST_ACK_SLOT, ST_ACK_DELIM,
                 ST_EOF: begin
                     if (bit_tick && !error_flag_start_pending) begin
+                      
                         if (insert_stuff) begin
                             insert_stuff   <= 1'b0;
                             if (raw_bit == ~last_stuff_bit) begin
@@ -817,7 +850,7 @@ module can_bsp (
                             error_flag_monitor_active <= 1'b0;
                             error_delim_first_sample <= 1'b0;
                             dominant_after_flag_count <= 5'd0;
-                            if (estat == 2'b01) begin
+                             if (estat == 2'b01) begin                           
                                 state   <= ST_SUSPEND;
                                 bit_cnt <= 6'd7;
                             end else begin
@@ -830,6 +863,7 @@ module can_bsp (
                     end
                 end
 
+     
                 ST_ERROR_FLAG: begin
                     stuff_en     <= 1'b0;
                     insert_stuff <= 1'b0;
@@ -874,6 +908,7 @@ module can_bsp (
                     end
                 end
 
+             
                 ST_SUSPEND: begin
                     stuff_en     <= 1'b0;
                     insert_stuff <= 1'b0;
@@ -936,6 +971,7 @@ module can_bsp (
                 end
             end
 
+           
             if (stuff_error && (rx_state != RX_IDLE)) begin
                 err_ster       <= 1'b1;
                 rx_has_error   <= 1'b1;
@@ -947,6 +983,7 @@ module can_bsp (
                     rx_ack_drive <= 1'b0;
                     rx_has_error <= 1'b0;
 
+             
                     if (sample_point && !error_flag_start_pending &&
                         (rx_ifs_cnt == 2'd0) &&
                         (sampled_bit == DOMINANT)) begin
@@ -954,16 +991,19 @@ module can_bsp (
                         rx_bit_cnt    <= 6'd10;
                         rx_error_counted <= 1'b0;
                         rx_ifs_cnt    <= 2'd0;
+                        rx_data_reg  <= 64'd0;
                         destuff_en    <= 1'b1;
                         destuff_reset <= 1'b1;
                         rx_crc_calc   <= next_crc15(DOMINANT, 15'd0);
                     end else if (lback_mode && !error_flag_start_pending &&
                                  state == ST_SOF && sample_point &&
                                  (rx_ifs_cnt == 2'd0)) begin
+                      
                         rx_state      <= RX_BASE_ID;
                         rx_bit_cnt    <= 6'd10;
                         rx_error_counted <= 1'b0;
                         rx_ifs_cnt    <= 2'd0;
+                        rx_data_reg  <= 64'd0;
                         destuff_en    <= 1'b1;
                         destuff_reset <= 1'b1;
                         rx_crc_calc   <= next_crc15(DOMINANT, 15'd0);
@@ -998,15 +1038,15 @@ module can_bsp (
                 RX_IDE: begin
                     destuff_en <= 1'b1;
                     if (destuffed_bit_valid && !destuff_reset) begin
-                        if (rx_extended_srr_error)
-                            err_fmer <= 1'b1;
                         rx_ide_bit  <= destuffed_bit_out;
                         rx_crc_calc <= next_crc15(destuffed_bit_out, rx_crc_calc);
 
                         if (destuffed_bit_out == 1'b1) begin
+                            
                             rx_state   <= RX_EXT_ID;
                             rx_bit_cnt <= 6'd17;
                         end else begin
+                           
                             rx_state   <= RX_RESERVED;
                             rx_bit_cnt <= 6'd0;
                         end
@@ -1034,15 +1074,13 @@ module can_bsp (
                         rx_ext_rtr  <= destuffed_bit_out;
                         rx_crc_calc <= next_crc15(destuffed_bit_out, rx_crc_calc);
                         rx_state    <= RX_RESERVED;
-                        rx_bit_cnt  <= 6'd1;
+                        rx_bit_cnt  <= 6'd1; 
                     end
                 end
 
                 RX_RESERVED: begin
                     destuff_en <= 1'b1;
                     if (destuffed_bit_valid && !destuff_reset) begin
-                        if (destuffed_bit_out != DOMINANT)
-                            err_fmer <= 1'b1;
                         rx_crc_calc <= next_crc15(destuffed_bit_out, rx_crc_calc);
                         if (rx_bit_cnt == 6'd0) begin
                             rx_state   <= RX_DLC;
@@ -1056,13 +1094,11 @@ module can_bsp (
                 RX_DLC: begin
                     destuff_en <= 1'b1;
                     if (destuffed_bit_valid && !destuff_reset) begin
-                        if ((rx_bit_cnt == 6'd0) &&
-                            ({rx_dlc_reg[3:1], destuffed_bit_out} > 4'd8))
-                            err_fmer <= 1'b1;
                         rx_dlc_reg[rx_bit_cnt] <= destuffed_bit_out;
                         rx_crc_calc            <= next_crc15(destuffed_bit_out, rx_crc_calc);
 
                         if (rx_bit_cnt == 6'd0) begin
+                        
                             if (!(rx_ide_bit ? rx_ext_rtr : rx_srr_rtr) &&
                                 (({rx_dlc_reg[3:1], destuffed_bit_out}) > 4'd0)) begin
                                 rx_state    <= RX_DATA;
@@ -1100,7 +1136,6 @@ module can_bsp (
 
                         if (rx_bit_cnt == 6'd0) begin
                             rx_state   <= RX_CRC_DELIM;
-                            destuff_en <= 1'b0;
                         end else begin
                             rx_bit_cnt <= rx_bit_cnt - 6'd1;
                         end
@@ -1108,22 +1143,26 @@ module can_bsp (
                 end
 
                 RX_CRC_DELIM: begin
-                    destuff_en <= 1'b0;
+                    destuff_en <= 1'b1;
                     if (sample_point) begin
-                        if (sampled_bit != RECESSIVE) begin
-                            err_fmer     <= 1'b1;
-                            rx_has_error <= 1'b1;
-                        end
-                        if (rx_crc_error) begin
-                            err_crcer    <= 1'b1;
-                            rx_has_error <= 1'b1;
-                        end
+                        if (!stuff_bit_dropped) begin
+                            destuff_en <= 1'b0;
+                            if (sampled_bit != RECESSIVE) begin
+                                err_fmer     <= 1'b1;
+                                rx_has_error <= 1'b1;
+                            end
+                            if (rx_crc_error) begin
+                                err_crcer    <= 1'b1;
+                                rx_has_error <= 1'b1;
+                            end
 
-                        if ((sampled_bit == RECESSIVE) && !rx_crc_error)
-                            rx_ack_drive <= 1'b1;
-                        else
-                            rx_has_error <= 1'b1;
-                        rx_state <= RX_ACK_SLOT;
+                          
+                            if ((sampled_bit == RECESSIVE) && !rx_crc_error)
+                                rx_ack_drive <= 1'b1;
+                            else
+                                rx_has_error <= 1'b1;
+                            rx_state <= RX_ACK_SLOT;
+                        end
                     end
                 end
 
@@ -1157,14 +1196,18 @@ module can_bsp (
 
                     if (bit_tick) begin
                         if (rx_bit_cnt == 6'd0) begin
+                           
                             rx_ifs_cnt <= 2'd3;
                             if (!rx_has_error) begin
                                 rx_frame_valid <= 1'b1;
                                 rx_ok_pulse    <= 1'b1;
 
+                               
                                 if (rx_ide_bit) begin
+                                    
                                     rx_frame_idr <= {rx_base_id, 1'b1, 1'b1, rx_ext_id, rx_ext_rtr};
                                 end else begin
+                                   
                                     rx_frame_idr <= {rx_base_id, rx_srr_rtr, 1'b0, 19'd0};
                                 end
 
@@ -1234,14 +1277,8 @@ module can_bsp (
                 bus_idle <= 1'b0;
             end
 
-            if ((state == ST_IDLE) && (rx_state == RX_IDLE) && !tx_frame_avail) begin
-                err_acker <= 1'b0;
-                err_berr  <= 1'b0;
-                err_ster  <= 1'b0;
-                err_fmer  <= 1'b0;
-                err_crcer <= 1'b0;
-            end
         end
     end
 
 endmodule
+

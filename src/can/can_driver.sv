@@ -633,19 +633,38 @@ $display("CRC DELIMITER: time=%0t sampled_bit=%0b",
     end
     else begin
       append_bits(tx_bits, req.id_base, 11);  //std frame base id
-      tx_bits.push_back(req.rtr); //rtr
-      tx_bits.push_back(1'b0); //ide
-      tx_bits.push_back(1'b0); //r0
+`uvm_info("CAN_TX_FIELD",
+  $sformatf("BASE ID: time=%0t value=0x%03h binary=%011b",
+            $time, req.id_base, req.id_base), UVM_LOW)
+      
+tx_bits.push_back(req.rtr); //rtr
+`uvm_info("CAN_TX_FIELD",
+  $sformatf("RTR/SRR: time=%0t value=%0b", $time, req.rtr),
+  UVM_LOW)
 
+      tx_bits.push_back(1'b0); //ide
+`uvm_info("CAN_TX_FIELD",
+  $sformatf("IDE: time=%0t value=%0b", $time, req.ide),
+  UVM_LOW)
+      tx_bits.push_back(1'b0); //r0
+`uvm_info("CAN_TX_FIELD",
+  $sformatf("R0: time=%0t value=0", $time), UVM_LOW)
       arbitration_end = 12;  //for std frame
     end
 
     append_bits(tx_bits, req.dlc, 4);  //dlc
-
+`uvm_info("CAN_TX_FIELD",
+  $sformatf("DLC: time=%0t value=%0d binary=%04b",
+            $time, req.dlc, req.dlc), UVM_LOW)
     if (!req.rtr) begin
       for (int unsigned i = 0; i < req.dlc; i++)  //ddata
         append_bits(tx_bits, req.data[i], 8);
-    end
+foreach (tx_bits[i]) begin
+  `uvm_info("CAN_TX_FIELD",
+    $sformatf("RAW FRAME BIT[%0d] = %0b", i, tx_bits[i]),
+    UVM_LOW)
+end    
+end
 
     crc = calculate_tx_crc();
     append_bits(tx_bits, crc, 15);  //crc
@@ -686,10 +705,9 @@ $display("CRC DELIMITER: time=%0t sampled_bit=%0b",
     wait_clocks(timing_cfg.sample_point_cycles);
     sampled_bus = vif.can_bus;
 `uvm_info("CAN_ARB_DEBUG",
-  $sformatf("Time=%0t TX=%0b BUS=%0b ArbCheck=%0b",
-  $time, value, sampled_bus, check_arbitration),
+  $sformatf("Time=%0t TB_TX=%0b DUT_TX=%0b BUS=%0b ArbCheck=%0b",
+            $time, value, vif.can_tx, sampled_bus, check_arbitration),
   UVM_LOW)
-
     rx_replay_bits.push_back(sampled_bus);  // if arb lost then it needs these sampled bits so push it into
 
     if (check_arbitration && value && !sampled_bus) begin // check arb is to check if arb is going  , value is what we drivw, sampled bus is what is sampled (not of is it is opposite), if true then lost
@@ -805,12 +823,20 @@ endtask
     UVM_LOW)
       
 drive_one_bit(  tx_stuffed_bits[i], tx_arbitration_flags[i], arbitration_lost );
+if (tx_arbitration_flags[i] && !arbitration_lost) begin
+    `uvm_info("CAN_ARB_DEBUG",
+      $sformatf("TB WON arbitration bit: Index=%0d TX_BIT=%0b",
+                i, tx_stuffed_bits[i]), UVM_LOW)
+end
 
       if (arbitration_lost) begin
         receive_after_arbitration_loss(req);
         return;
       end
     end
+`uvm_info("CAN_ARB_DEBUG",
+  "TB successfully completed all arbitration bits and WON arbitration",
+  UVM_LOW)
 
     rx_replay_bits.delete();
 $display("Before CRC delimiter: time=%0t", $time);

@@ -58,8 +58,9 @@ task wait_for_sof(output bit sof);
 
     if (vif.can_bus === 1'b0) begin
 
-      if (vif.can_tx === 1'b1 && vif.ext_tx === 1'b0) begin
-        sof = 1'b0;
+//      if (vif.can_tx === 1'b1 && vif.ext_tx === 1'b0) begin
+if (vif.ext_tx === 1'b0) begin  
+      sof = 1'b0;
         return;
       end
 
@@ -77,13 +78,27 @@ endtask
 
   task sample_destuffed_bit( output bit value, input can_sequence_item tr );
     bit stuff_bit;
+`uvm_info("CAN_STUFF_DEBUG",
+    $sformatf("Before sampling: time=%0t previous_bit=%0b same_count=%0d",
+              $time, previous_bit, same_count),
+    UVM_MEDIUM)
 
     if (same_count == 5) begin
+`uvm_info("CAN_STUFF_DEBUG",
+  $sformatf("STUFF EXPECTED: time=%0t previous_bit=%0b same_count=%0d",
+            $time, previous_bit, same_count), UVM_LOW)
+
       sample_raw_bit(stuff_bit);
+`uvm_info("CAN_STUFF_DEBUG",
+  $sformatf("STUFF CONSUMED: time=%0t stuff_bit=%0b expected=%0b",
+            $time, stuff_bit, ~previous_bit), UVM_LOW)
 
       if (stuff_bit === previous_bit) begin
         frame_valid = 0;
         tr.stuff_error = 1;
+`uvm_error("CAN_MON",
+        $sformatf("Stuffing error: sampled=%0b previous=%0b time=%0t",
+                  stuff_bit, previous_bit, $time))
         `uvm_error("CAN_MON", "CAN stuffing error detected")
       end
 
@@ -92,6 +107,9 @@ endtask
     end
 
     sample_raw_bit(value);
+`uvm_info("CAN_STUFF_DEBUG",
+  $sformatf("ACTUAL DATA BIT: time=%0t value=%0b previous_bit=%0b same_count=%0d",
+            $time, value, previous_bit, same_count), UVM_LOW)
 
     if (value === previous_bit)
       same_count++;
@@ -154,11 +172,22 @@ endtask
 
     // Identifier base
     read_field(11, field_value, tr);
-    tr.id_base = field_value[10:0];
+`uvm_info("CAN_FIELD_DEBUG",
+  $sformatf("BASE ID: time=%0t value=0x%0h (%0d)",
+            $time, field_value, field_value), UVM_MEDIUM)
+    
+tr.id_base = field_value[10:0];
 
     // SRR/RTR and IDE
     sample_destuffed_bit(first_after_base, tr);
+`uvm_info("CAN_FIELD_DEBUG",
+  $sformatf("RTR/SRR: time=%0t sampled=%0b",
+            $time, first_after_base), UVM_MEDIUM)
+
     sample_destuffed_bit(received_ide, tr);
+`uvm_info("CAN_FIELD_DEBUG",
+  $sformatf("IDE: time=%0t sampled=%0b",
+            $time, received_ide), UVM_MEDIUM)
 
     tr.ide = received_ide;
 
@@ -175,6 +204,7 @@ endtask
       tr.id_ext = field_value[17:0];
 
       read_field(1, field_value, tr);
+
       received_rtr = field_value[0];
 
       // Reserved bit r1
@@ -200,7 +230,11 @@ endtask
       // Standard frame
       received_rtr = first_after_base;
 
+
       read_field(1, field_value, tr);
+`uvm_info("CAN_FIELD_DEBUG",
+    $sformatf("R0: time=%0t sampled=%0b",
+              $time, field_value[0]), UVM_MEDIUM)
 
       if (field_value[0] !== 1'b0) begin
         frame_valid = 0;
@@ -213,6 +247,10 @@ endtask
 
     // DLC
     read_field(4, field_value, tr);
+`uvm_info("CAN_FIELD_DEBUG",
+  $sformatf("DLC: time=%0t value=%0d binary=%04b",
+            $time, field_value, field_value[3:0]), UVM_MEDIUM)
+
     tr.dlc = field_value[3:0];
 
     if (tr.dlc > 8) begin
@@ -229,6 +267,9 @@ endtask
 
       for (int unsigned i = 0; i < payload_bytes; i++) begin
         read_field(8, field_value, tr);
+`uvm_info("CAN_FIELD_DEBUG",
+  $sformatf("DATA BYTE[%0d]: time=%0t value=0x%02h",
+            i, $time, field_value[7:0]), UVM_MEDIUM)
         tr.data[i] = field_value[7:0];
       end
     end
@@ -236,9 +277,21 @@ endtask
       tr.data = new[0];
     end
 
+`uvm_info("CAN_MON",
+  $sformatf("Starting CRC read: time=%0t same_count=%0d previous_bit=%0b",
+            $time, same_count, previous_bit),
+  UVM_MEDIUM)
     // Received CRC
     read_field(15, field_value, tr);
-    tr.crc = field_value[14:0];
+`uvm_info("CAN_MON",
+  $sformatf("Completed CRC read: time=%0t same_count=%0d previous_bit=%0b",
+            $time, same_count, previous_bit),
+  UVM_MEDIUM)
+    
+tr.crc = field_value[14:0];
+
+// Stop bit stuffing after CRC sequence
+same_count = 0;
 
     // CRC delimiter
     sample_raw_bit(sampled_bit);

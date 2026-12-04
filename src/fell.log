@@ -23,7 +23,7 @@ fell.log +incdir+apb +incdir+can +incdir+apb/can_ral_sequence can/can_top.sv
 -fsdb -sverilog -gen_obj +incdir+apb +incdir+can +incdir+apb/can_ral_sequence can/can_top.sv \
 
                          Chronologic VCS (TM)
-      Version Q-2020.03-SP2-8_Full64 -- Tue Dec  1 14:56:18 2026
+      Version Q-2020.03-SP2-8_Full64 -- Fri Dec  4 15:11:16 2026
                Copyright (c) 1991-2020 by Synopsys Inc.
                          ALL RIGHTS RESERVED
 
@@ -546,7 +546,7 @@ recompiling module uvm_custom_install_verdi_recording
 recompiling module top
 Both modules done.
 	However, due to incremental compilation, only 2 modules need to be compiled. 
-( cd csrc ; make -f Makefile SNPS_VCS_TMPDIR=/tmp/vcs_20261201092617_6082 product \
+( cd csrc ; make -f Makefile SNPS_VCS_TMPDIR=/tmp/vcs_20261204094115_161576 product \
 )
 rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
 ld -shared  -Bsymbolic   -o .//../simv.daidir//_cuarc0.so objs/amcQw_d.o 
@@ -555,7 +555,7 @@ if [ -x ../simv ]; then chmod a-x ../simv; fi
 g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir \
 -Wl,-rpath=/fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/lib \
 -L/fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/lib  -Wl,-rpath-link=./ \
-/usr/lib64/libnuma.so.1 uvm_dpi.o uvm_verdi_dpi.o     _6544_archive_1.so _prev_archive_1.so \
+/usr/lib64/libnuma.so.1 uvm_dpi.o uvm_verdi_dpi.o     _162047_archive_1.so _prev_archive_1.so \
 _cuarc0.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o \
 rmar_llvm_0_0.o          -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile \
 -luclinative /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/lib/vcs_tls.o \
@@ -568,9 +568,9 @@ Running simv -V +v2k -a fell.log
 Command: /fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/./simv -V +v2k -a fell.log
 Chronologic VCS simulator copyright 1991-2020
 Contains Synopsys proprietary information.
-Compiler version Q-2020.03-SP2-8_Full64; Runtime version Q-2020.03-SP2-8_Full64;  Dec  1 14:56 2026
+Compiler version Q-2020.03-SP2-8_Full64; Runtime version Q-2020.03-SP2-8_Full64;  Dec  4 15:11 2026
 VCS Build Date = Sep 11 2021 20:22:52
-Start run at Dec  1 14:56 2026
+Start run at Dec  4 15:11 2026
 
 UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_root.svh(402) @ 0: reporter [UVM/RELNOTES] 
 ----------------------------------------------------------------
@@ -594,229 +594,180 @@ UVM-1.2.Synopsys
 
       (Specify +UVM_NO_RELNOTES to turn off this notice)
 
-UVM_INFO @ 0: reporter [RNTST] Running test can_frame_arb_tb_virtual_seq_test...
+UVM_INFO @ 0: reporter [RNTST] Running test can_frame_dut_ack_virtual_seq_test...
 UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_spell_chkr.svh(123) @ 0: reporter [UVM/CONFIGDB/SPELLCHK] include_coverage not located, did you mean is_active|timing_cfg
+UVM_INFO can/can_active_monitor.sv(343) @ 0: uvm_test_top.can_e.can_agt.active_monitor [CAN_MON] Active monitor disabled for ACK_DUT_FRAME
 UVM_INFO can/can_passive_monitor.sv(355) @ 0: uvm_test_top.can_e.can_agt.passive_monitor [CAN_PASS_MON] Passive monitor run_phase started
-UVM_INFO can/can_passive_monitor.sv(358) @ 0: uvm_test_top.can_e.can_agt.passive_monitor [CAN_PASS_MON] Passive monitor disabled for DRIVE_FRAME
-UVM_INFO can/can_test/can_frame_arb_tb_virtual_seq_test.sv(27) @ 0: uvm_test_top [TEST] Starting virtual sequence
-UVM_INFO can/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv(20) @ 0: uvm_test_top.can_e.virtual_seqr@@v_seq_arb1 [ARB_VSEQ] Starting DUT and TB transmissions
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(16) @ 0: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Disabling CAN controller
-UVM_INFO can/can_driver.sv(842) @ 0: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Received CAN sequence item
-UVM_INFO can/can_driver.sv(797) @ 0: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Starting CAN frame: IDE=0 RTR=0 ID_BASE=0x002 DLC=4
+UVM_INFO can/can_test/can_frame_dut_ack_virtual_seq_test.sv(28) @ 0: uvm_test_top [TEST] Starting virtual sequence
+UVM_INFO can/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv(20) @ 0: uvm_test_top.can_e.virtual_seqr@@v_seq [VSEQ] Starting CAN ACK sequence
+UVM_INFO can/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv(34) @ 0: uvm_test_top.can_e.virtual_seqr@@v_seq [VSEQ] Starting APB RAL sequence
+UVM_INFO can/can_sequences/can_ack_dut_frame.sv(11) @ 0: uvm_test_top.can_e.can_agt.sequencer@@can_seq [CAN_ACK_SEQ] Creating ACK request
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(49) @ 0: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Disabling CAN controller
+UVM_INFO can/can_sequences/can_ack_dut_frame.sv(15) @ 0: uvm_test_top.can_e.can_agt.sequencer@@can_seq [CAN_ACK_SEQ] Got grant from CAN sequencer
+UVM_INFO can/can_driver.sv(868) @ 0: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Received CAN sequence item
+UVM_INFO can/can_driver.sv(523) @ 0: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Waiting for DUT SOF
 UVM_INFO apb/apb_driver.sv(31) @ 0: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 25: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(20) @ 25: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Configuring BRPR
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(53) @ 25: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Configuring BRPR
 UVM_INFO apb/apb_driver.sv(31) @ 25: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
-UVM_INFO can/can_driver.sv(802) @ 50: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=0 TX_BIT=0 ARB=0
 UVM_INFO apb/apb_driver.sv(33) @ 55: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(23) @ 55: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Configuring BTR
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(56) @ 55: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Configuring BTR
 UVM_INFO apb/apb_driver.sv(31) @ 55: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 85: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
 UVM_INFO apb/apb_driver.sv(31) @ 85: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 115: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(30) @ 115: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Enabling CAN controller
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(63) @ 115: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Enabling CAN controller
 UVM_INFO apb/apb_driver.sv(31) @ 115: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 145: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
 UVM_INFO apb/apb_driver.sv(31) @ 145: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 175: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(34) @ 175: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] CAN Status after enable = 18000018
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(37) @ 175: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Writing TX_ID
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(67) @ 175: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] CAN Status after enable = 18000018
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(70) @ 175: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Writing TX_ID
 UVM_INFO apb/apb_driver.sv(31) @ 175: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 205: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(50) @ 205: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Writing TX_DLC
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(83) @ 205: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Writing TX_DLC
 UVM_INFO apb/apb_driver.sv(31) @ 205: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 235: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(52) @ 235: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] TX_DLC write completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(54) @ 235: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Writing TX_DW1
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(85) @ 235: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] TX_DLC write completed
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(87) @ 235: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Writing TX_DW1
 UVM_INFO apb/apb_driver.sv(31) @ 235: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 265: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(56) @ 265: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] TX_DW1 write completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(58) @ 265: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Writing TX_DW2
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(89) @ 265: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] TX_DW1 write completed
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(91) @ 265: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Writing TX_DW2
 UVM_INFO apb/apb_driver.sv(31) @ 265: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
-UVM_INFO can/can_scoreboard.sv(303) @ 295: uvm_test_top.can_e.can_scb [CAN_SB] Expected DUT TX frame queued: IDE=0 ID_BASE=008 ID_EXT=00000 RTR=0 DLC=4
+UVM_INFO can/can_scoreboard.sv(303) @ 295: uvm_test_top.can_e.can_scb [CAN_SB] Expected DUT TX frame queued: IDE=0 ID_BASE=000 ID_EXT=00000 RTR=0 DLC=8
 UVM_INFO apb/apb_driver.sv(33) @ 295: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(60) @ 295: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] TX_DW2 write completed
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(93) @ 295: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] TX_DW2 write completed
 UVM_INFO apb/apb_driver.sv(31) @ 295: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 325: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(67) @ 325: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] CAN Status = 18000018
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(100) @ 325: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] CAN Status = 18000018
 UVM_INFO apb/apb_driver.sv(31) @ 325: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 355: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(70) @ 355: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Interrupt Status = 00000000
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(103) @ 355: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Interrupt Status = 00000000
 UVM_INFO apb/apb_driver.sv(31) @ 355: uvm_test_top.can_e.apb_agt.driver [APB_DRV] Received APB transaction
 UVM_INFO apb/apb_driver.sv(33) @ 385: uvm_test_top.can_e.apb_agt.driver [APB_DRV] APB transfer completed
-UVM_INFO apb/can_ral_sequence/can_tx_arb_tb_seq.sv(73) @ 385: uvm_test_top.can_e.apb_agt.sequencer@@dut_seq1 [CAN_TX_SEQ] Error Counter = 00000000
-UVM_INFO can/can_driver.sv(688) @ 1425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=1425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 2050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=1 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 3425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=3425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 4050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=2 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 5425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=5425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 6050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=3 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 7425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=7425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 8050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=4 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 9425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=9425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 10050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=5 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 11425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=11425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 12050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=6 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 13425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=13425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 14050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=7 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 15425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=15425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 16050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=8 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 17425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=17425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 18050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=9 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 19425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=19425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 20050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=10 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 21425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=21425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 22050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=11 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 23425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=23425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 24050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=12 TX_BIT=1 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 25425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=25425 TX=1 BUS=1 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 26050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=13 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 27425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=27425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 28050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=14 TX_BIT=0 ARB=1
-UVM_INFO can/can_driver.sv(688) @ 29425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=29425 TX=0 BUS=0 ArbCheck=1
-UVM_INFO can/can_driver.sv(802) @ 30050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=15 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 31425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=31425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 32050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=16 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 33425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=33425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 34050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=17 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 35425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=35425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 36050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=18 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 37425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=37425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 38050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=19 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 39425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=39425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 40050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=20 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 41425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=41425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 42050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=21 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 43425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=43425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 44050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=22 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 45425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=45425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 46050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=23 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 47425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=47425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 48050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=24 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 49425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=49425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 50050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=25 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 51425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=51425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 52050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=26 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 53425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=53425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 54050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=27 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 55425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=55425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 56050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=28 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 57425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=57425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 58050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=29 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 59425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=59425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 60050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=30 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 61425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=61425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 62050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=31 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 63425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=63425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 64050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=32 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 65425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=65425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 66050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=33 TX_BIT=1 ARB=0
-UVM_ERROR can/can_active_monitor.sv(221) @ 67425: uvm_test_top.can_e.can_agt.active_monitor [CAN_MON] Unsupported DLC value: 9
-UVM_INFO can/can_driver.sv(688) @ 67425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=67425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 68050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=34 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 69425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=69425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 70050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=35 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 71425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=71425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 72050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=36 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 73425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=73425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 74050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=37 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 75425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=75425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 76050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=38 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 77425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=77425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 78050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=39 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 79425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=79425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 80050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=40 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 81425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=81425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 82050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=41 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 83425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=83425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 84050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=42 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 85425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=85425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 86050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=43 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 87425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=87425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 88050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=44 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 89425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=89425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 90050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=45 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 91425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=91425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 92050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=46 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 93425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=93425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 94050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=47 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 95425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=95425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 96050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=48 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 97425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=97425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 98050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=49 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 99425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=99425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 100050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=50 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 101425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=101425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 102050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=51 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 103425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=103425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 104050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=52 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 105425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=105425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 106050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=53 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 107425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=107425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 108050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=54 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 109425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=109425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 110050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=55 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 111425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=111425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 112050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=56 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 113425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=113425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 114050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=57 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 115425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=115425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 116050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=58 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 117425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=117425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 118050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=59 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 119425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=119425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 120050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=60 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 121425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=121425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 122050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=61 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 123425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=123425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 124050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=62 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 125425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=125425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 126050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=63 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 127425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=127425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 128050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=64 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 129425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=129425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 130050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=65 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 131425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=131425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 132050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=66 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 133425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=133425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 134050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=67 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 135425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=135425 TX=0 BUS=0 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 136050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=68 TX_BIT=1 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 137425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=137425 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(802) @ 138050: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Index=69 TX_BIT=0 ARB=0
-UVM_INFO can/can_driver.sv(688) @ 139425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=139425 TX=0 BUS=0 ArbCheck=0
-Before CRC delimiter: time=140050
-UVM_INFO can/can_driver.sv(688) @ 141425: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=141425 TX=1 BUS=1 ArbCheck=0
-CRC COMPARE: time=141675 calculated=2eca received=2eca error=0
-After CRC delimiter: time=142050
-ACK CHECK: time=143225 clk=1 can_tx=0 can_bus=0
-
-========== ACK SLOT DEBUG ==========
-Time       = 143225
-ext_tx     = 1
-can_tx     = 0
-can_bus    = 0
-sampled_bit= 0
-====================================
-
-UVM_INFO can/can_driver.sv(765) @ 143850: uvm_test_top.can_e.can_agt.driver [CAN_DRV] DUT ACK received
-UVM_INFO can/can_driver.sv(688) @ 145225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=145225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(688) @ 147225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=147225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(688) @ 149225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=149225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(688) @ 151225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=151225 TX=1 BUS=1 ArbCheck=0
-UVM_ERROR can/can_active_monitor.sv(87) @ 151425: uvm_test_top.can_e.can_agt.active_monitor [CAN_MON] CAN stuffing error detected
-UVM_INFO can/can_driver.sv(688) @ 153225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=153225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(688) @ 155225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=155225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(688) @ 157225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=157225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(688) @ 159225: uvm_test_top.can_e.can_agt.driver [CAN_ARB_DEBUG] Time=159225 TX=1 BUS=1 ArbCheck=0
-UVM_INFO can/can_driver.sv(830) @ 159850: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Frame transmitted through EOF
-UVM_INFO can/can_virtual_sequences/can_frame_arb_tb_virtual_seq.sv(32) @ 159850: uvm_test_top.can_e.virtual_seqr@@v_seq_arb1 [ARB_VSEQ] DUT and TB sequences completed
-UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_objection.svh(1276) @ 159850: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
-UVM_INFO can/can_scoreboard.sv(587) @ 159850: uvm_test_top.can_e.can_scb [CAN_SB] Scoreboard summary: PASS=0 ERROR=0 Expected TX frames remaining=1 Expected RX frames remaining=0
-UVM_ERROR can/can_scoreboard.sv(591) @ 159850: uvm_test_top.can_e.can_scb [CAN_SB] some expected DUT TX frames were never observed
-UVM_INFO can/can_subscriber.sv(187) @ 159850: uvm_test_top.can_e.can_subscrb [can_subscriber] [APB] Functional Coverage = 61.48%
-UVM_INFO can/can_subscriber.sv(189) @ 159850: uvm_test_top.can_e.can_subscrb [can_subscriber] [CAN] Functional Coverage = 0.00%
-UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_report_catcher.svh(705) @ 159850: reporter [UVM/REPORT/CATCHER] 
+UVM_INFO apb/can_ral_sequence/can_tx_basic_seq.sv(106) @ 385: uvm_test_top.can_e.apb_agt.sequencer@@ral_seq [CAN_TX_SEQ] Error Counter = 00000000
+UVM_INFO can/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv(36) @ 385: uvm_test_top.can_e.virtual_seqr@@v_seq [VSEQ] APB RAL sequence completed
+UVM_INFO can/can_passive_monitor.sv(73) @ 2125: uvm_test_top.can_e.can_agt.passive_monitor [CAN_PASS_MON] SOF detected
+UVM_INFO can/can_driver.sv(526) @ 2125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] SOF detected, value = 0
+UVM_INFO can/can_driver.sv(532) @ 2125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Decoding DUT frame
+UVM_INFO can/can_driver.sv(363) @ 2125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Reading base ID
+UVM_INFO can/can_driver.sv(366) @ 28125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Base ID received
+UVM_INFO can/can_driver.sv(368) @ 28125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Reading SRR/RTR
+UVM_INFO can/can_driver.sv(370) @ 30125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] SRR/RTR received
+UVM_INFO can/can_driver.sv(374) @ 30125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Reading IDE
+UVM_INFO can/can_driver.sv(376) @ 32125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] IDE received
+UVM_INFO can/can_driver.sv(420) @ 34125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Frame fields: ID_BASE=0x000 IDE=0 RTR=0 ID_EXT=0x00000
+UVM_INFO can/can_driver.sv(428) @ 44125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Received DLC = 8
+UVM_INFO can/can_driver.sv(450) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] ----- Decoded CAN Frame -----
+UVM_INFO can/can_driver.sv(452) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] ID_BASE=0x000 IDE=0 RTR=0 DLC=8
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[0] = 0xdd
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[1] = 0xcc
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[2] = 0xbb
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[3] = 0xaa
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[4] = 0x44
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[5] = 0x33
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[6] = 0x22
+UVM_INFO can/can_driver.sv(457) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] Data[7] = 0x11
+UVM_INFO can/can_driver.sv(461) @ 172125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] -----------------------------
+UVM_INFO can/can_driver.sv(466) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] CRC input bits count = 83
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[0] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[1] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[2] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[3] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[4] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[5] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[6] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[7] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[8] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[9] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[10] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[11] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[12] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[13] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[14] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[15] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[16] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[17] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[18] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[19] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[20] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[21] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[22] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[23] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[24] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[25] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[26] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[27] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[28] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[29] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[30] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[31] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[32] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[33] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[34] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[35] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[36] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[37] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[38] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[39] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[40] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[41] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[42] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[43] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[44] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[45] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[46] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[47] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[48] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[49] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[50] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[51] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[52] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[53] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[54] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[55] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[56] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[57] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[58] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[59] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[60] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[61] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[62] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[63] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[64] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[65] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[66] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[67] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[68] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[69] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[70] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[71] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[72] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[73] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[74] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[75] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[76] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[77] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[78] = 1
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[79] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[80] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[81] = 0
+UVM_INFO can/can_driver.sv(470) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] crc_bits[82] = 1
+UVM_INFO can/can_driver.sv(482) @ 202125: uvm_test_top.can_e.can_agt.driver [CAN_DRV] CRC matched: 0x2ecb
+CRC DELIMITER: time=204125 sampled_bit=1
+CRC COMPARE: time=204175 calculated=2ecb received=2ecb error=0
+UVM_INFO can/can_passive_monitor.sv(348) @ 206125: uvm_test_top.can_e.can_agt.passive_monitor [CAN_PASS_MON] Frame observed: IDE=0 ID_BASE=0x000 ID_EXT=0x00000 RTR=0 DLC=8 CRC=0x2ecb
+UVM_INFO can/can_scoreboard.sv(573) @ 206125: uvm_test_top.can_e.can_scb [CAN_SB] DUT_TX frame matched successfully
+UVM_INFO can/can_driver.sv(497) @ 206750: uvm_test_top.can_e.can_agt.driver [CAN_DRV] ACK sent: IDE=0 RTR=0 ID_BASE=0x000 DLC=8
+UVM_INFO can/can_sequences/can_ack_dut_frame.sv(19) @ 228725: uvm_test_top.can_e.can_agt.sequencer@@can_seq [CAN_ACK_SEQ] ACK request completed
+UVM_INFO can/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv(30) @ 228725: uvm_test_top.can_e.virtual_seqr@@v_seq [VSEQ] CAN ACK sequence completed
+UVM_INFO can/can_virtual_sequences/can_frame_dut_ack_virtual_seq.sv(40) @ 228725: uvm_test_top.can_e.virtual_seqr@@v_seq [VSEQ] Virtual sequence completed
+UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_objection.svh(1276) @ 228725: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+UVM_INFO can/can_scoreboard.sv(587) @ 228725: uvm_test_top.can_e.can_scb [CAN_SB] Scoreboard summary: PASS=1 ERROR=0 Expected TX frames remaining=0 Expected RX frames remaining=0
+UVM_INFO can/can_subscriber.sv(187) @ 228725: uvm_test_top.can_e.can_subscrb [can_subscriber] [APB] Functional Coverage = 61.48%
+UVM_INFO can/can_subscriber.sv(189) @ 228725: uvm_test_top.can_e.can_subscrb [can_subscriber] [CAN] Functional Coverage = 41.07%
+UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_report_catcher.svh(705) @ 228725: reporter [UVM/REPORT/CATCHER] 
 --- UVM Report catcher Summary ---
 
 
@@ -827,21 +778,20 @@ Number of caught UVM_FATAL reports   :    0
 Number of caught UVM_ERROR reports   :    0
 Number of caught UVM_WARNING reports :    0
 
-UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_report_server.svh(894) @ 159850: reporter [UVM/REPORT/SERVER] 
+UVM_INFO /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_report_server.svh(894) @ 228725: reporter [UVM/REPORT/SERVER] 
 --- UVM Report Summary ---
 
 ** Report counts by severity
-UVM_INFO :  208
+UVM_INFO :  173
 UVM_WARNING :    0
-UVM_ERROR :    3
+UVM_ERROR :    0
 UVM_FATAL :    0
 ** Report counts by id
 [APB_DRV]    26
-[ARB_VSEQ]     2
-[CAN_ARB_DEBUG]   149
-[CAN_DRV]     4
-[CAN_MON]     2
-[CAN_PASS_MON]     2
+[CAN_ACK_SEQ]     3
+[CAN_DRV]   109
+[CAN_MON]     1
+[CAN_PASS_MON]     3
 [CAN_SB]     3
 [CAN_TX_SEQ]    15
 [RNTST]     1
@@ -850,12 +800,13 @@ UVM_FATAL :    0
 [UVM/CONFIGDB/SPELLCHK]     1
 [UVM/RELNOTES]     1
 [UVM/REPORT/CATCHER]     1
+[VSEQ]     5
 [can_subscriber]     2
 
 $finish called from file "/fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/etc/uvm-1.2/base/uvm_root.svh", line 527.
-$finish at simulation time               159850
+$finish at simulation time               228725
            V C S   S i m u l a t i o n   R e p o r t 
-Time: 159850
-CPU Time:      0.800 seconds;       Data structure size:   0.8Mb
-Tue Dec  1 14:56:43 2026
-CPU time: 17.510 seconds to compile + .555 seconds to elab + .995 seconds to link + .871 seconds in simulation
+Time: 228725
+CPU Time:      0.790 seconds;       Data structure size:   0.8Mb
+Fri Dec  4 15:11:42 2026
+CPU time: 18.604 seconds to compile + .540 seconds to elab + 1.078 seconds to link + .854 seconds in simulation

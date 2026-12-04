@@ -1,4 +1,3 @@
-
 module can_reg_file #(
     parameter ADDR_WIDTH = 12,
     parameter DATA_WIDTH = 32
@@ -10,7 +9,7 @@ module can_reg_file #(
     input  wire                  reg_wr_en,
     input  wire                  reg_rd_en,
     input  wire [DATA_WIDTH-1:0] reg_wdata,
-    input  wire [3:0]            reg_wstrb,
+    input  wire [3:0]            reg_wstrb, // APB4 Byte Strobes
     output reg  [DATA_WIDTH-1:0] reg_rdata,
     output reg                   reg_err,
 
@@ -60,6 +59,7 @@ module can_reg_file #(
     input  wire        tx_hpb_full,
     input  wire        rx_not_empty,
     input  wire        rx_fifo_full,
+    input  wire        rx_overflow,
     input  wire        rx_underflow,
     input  wire        rx_ok,
     input  wire        tx_ok,
@@ -176,10 +176,8 @@ module can_reg_file #(
         {8{reg_wstrb[3]}}, {8{reg_wstrb[2]}},
         {8{reg_wstrb[1]}}, {8{reg_wstrb[0]}}
     };
-
     wire [3:0] tx_dlc_wdata =
         (reg_wdata[31:28] != 4'd0) ? reg_wdata[31:28] : reg_wdata[3:0];
-
     wire tx_dlc_write_invalid =
         ((reg_addr == ADDR_TX_DLC) || (reg_addr == ADDR_TXHPB_DLC)) &&
         (tx_dlc_wdata > 4'd8);
@@ -191,7 +189,7 @@ module can_reg_file #(
         | (tx_hpb_full        ? 32'h1000_0008 : 32'd0)
         | (rx_ok              ? 32'h0800_0010 : 32'd0)
         | (rx_underflow       ? 32'h0400_0020 : 32'd0)
-        | (rx_fifo_full       ? 32'h0200_0040 : 32'd0)
+        | (rx_overflow        ? 32'h0200_0040 : 32'd0)
         | (rx_not_empty       ? 32'h0100_0080 : 32'd0)
         | (error_status       ? 32'h0080_0100 : 32'd0)
         | (bus_off            ? 32'h0040_0200 : 32'd0)
@@ -250,6 +248,7 @@ module can_reg_file #(
             tx_hpb_wr_en <= 1'b0;
             rx_pop       <= 1'b0;
             srst_reg     <= 1'b0;
+
 
             if (reg_wr_en && is_valid_addr && !is_readonly) begin
                 case (reg_addr)
@@ -324,7 +323,7 @@ module can_reg_file #(
 
                     ADDR_TX_DW2: begin
                         tx_data1 <= {masked_wdata[7:0], masked_wdata[15:8], masked_wdata[23:16], masked_wdata[31:24]};
-                        tx_wr_en <= 1'b1;
+                        tx_wr_en <= 1'b1; // Writing DW2 triggers FIFO push
                     end
 
                     ADDR_TXHPB_ID: begin
@@ -507,3 +506,4 @@ module can_reg_file #(
     end
 
 endmodule
+
