@@ -2,7 +2,7 @@ Magic 271485
 Revision Verdi_Q-2020.03-SP2-8
 
 ; Window Layout <x> <y> <width> <height> <signalwidth> <valuewidth>
-viewPort 0 25 1920 391 226 241
+viewPort 0 25 1920 595 275 170
 
 ; File list:
 ; openDirFile [-d delimiter] [-s time_offset] [-rf auto_bus_rule_file] path_name file_name
@@ -16,8 +16,8 @@ signalSpacing 5
 
 ; windowTimeUnit is used for zoom, cursor & marker
 ; waveform viewport range
-zoom 0.000000 270543.650000
-cursor 2075.000000
+zoom 0.000000 240708.250000
+cursor 211637.20531400968
 marker 0.000000
 
 ; user define markers
@@ -25,7 +25,7 @@ marker 0.000000
 ; visible top row signal index
 top 0
 ; marker line index
-markerPos 6
+markerPos 12
 
 ; event list
 ; addEvent event_name event_expression
@@ -47,9 +47,15 @@ curSTATUS ByChange
 
 addGroup "G1"
 activeDirFile "" "/fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/waveform.fsdb"
+addSignal -h 15 /top/DUT/u_can_ch0/u_tx_path_core/u_bsp/ack_error_count_pending
+addSignal -h 15 -holdScope err_acker
+addSignal -h 15 -holdScope error_flag_start_pending
+addSignal -h 15 -holdScope rx_error_detected
+addSignal -h 15 -holdScope rx_error_plus8_pulse
+addSignal -h 15 -holdScope rx_error_pulse
+addSignal -h 15 -holdScope rx_has_error
 addSignal -h 15 /top/can_vif/can_bus
 addSignal -h 15 -holdScope can_clk
-addSignal -h 15 -holdScope can_resetn
 addSignal -h 15 -holdScope can_rx
 addSignal -h 15 -holdScope can_tx
 addSignal -h 15 -holdScope ext_tx
@@ -67,6 +73,8 @@ getSignalForm close
 
 SCOPE_LIST_BEGIN
 "/top"
+"/top/DUT/u_can_ch0/u_tx_path_core/u_bsp"
+"/top/DUT"
 "/top/can_vif"
 SCOPE_LIST_END
 

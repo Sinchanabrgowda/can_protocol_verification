@@ -667,7 +667,15 @@ end
 end
 
     crc = calculate_tx_crc();
-    append_bits(tx_bits, crc, 15);  //crc
+if (req.crc_error) begin
+  crc = crc ^ 15'h0001;
+
+  `uvm_info("CAN_CRC_ERROR",
+    $sformatf("Injecting CRC error: corrupted CRC=0x%04h", crc),
+    UVM_MEDIUM)
+end    
+
+append_bits(tx_bits, crc, 15);  //crc
 
     previous_bit = tx_bits[0]; //actual cna frame (sof  - bit 0)
     same_count = 1;
@@ -784,6 +792,75 @@ sampled_bit = vif.can_bus;
 
 endtask
 
+task check_crc_error_response();
+
+  bit sampled_bit;
+
+  vif.ext_tx = 1'b1; // Release bus
+
+  // Check first bit of active error flag (ACK slot)
+  wait_clocks(timing_cfg.sample_point_cycles);
+  sampled_bit = vif.can_bus;
+
+  if (sampled_bit !== 1'b0)
+    `uvm_error("CAN_CRC_ERROR", "DUT did not generate active error flag")
+
+  wait_clocks(timing_cfg.clocks_per_bit -
+              timing_cfg.sample_point_cycles);
+  @(negedge vif.can_clk);
+
+  // Check remaining 5 error flag bits
+  for (int i = 1; i < 6; i++) begin
+
+    wait_clocks(timing_cfg.sample_point_cycles);
+    sampled_bit = vif.can_bus;
+
+    if (sampled_bit !== 1'b0)
+      `uvm_error("CAN_CRC_ERROR",
+                 $sformatf("Error flag bit %0d is not dominant", i))
+
+    wait_clocks(timing_cfg.clocks_per_bit -
+                timing_cfg.sample_point_cycles);
+    @(negedge vif.can_clk);
+  end
+
+  // Check 8 error delimiter bits
+  for (int i = 0; i < 8; i++) begin
+
+    wait_clocks(timing_cfg.sample_point_cycles);
+    sampled_bit = vif.can_bus;
+
+    if (sampled_bit !== 1'b1)
+      `uvm_error("CAN_CRC_ERROR",
+                 $sformatf("Error delimiter bit %0d is not recessive", i))
+
+    wait_clocks(timing_cfg.clocks_per_bit -
+                timing_cfg.sample_point_cycles);
+    @(negedge vif.can_clk);
+  end
+
+  // Check 3 intermission bits
+  for (int i = 0; i < 3; i++) begin
+
+    wait_clocks(timing_cfg.sample_point_cycles);
+    sampled_bit = vif.can_bus;
+
+    if (sampled_bit !== 1'b1)
+      `uvm_error("CAN_CRC_ERROR",
+                 $sformatf("Intermission bit %0d is not recessive", i))
+
+    wait_clocks(timing_cfg.clocks_per_bit -
+                timing_cfg.sample_point_cycles);
+    @(negedge vif.can_clk);
+  end
+
+  `uvm_info("CAN_CRC_ERROR",
+            "DUT CRC error response checked successfully",
+            UVM_MEDIUM)
+
+endtask
+
+
   task drive_frame(can_sequence_item req);
     bit ack_received;
     bit arbitration_lost;
@@ -842,6 +919,10 @@ end
 $display("Before CRC delimiter: time=%0t", $time);
     drive_one_non_arbitration_bit(1'b1);
 $display("After CRC delimiter: time=%0t", $time);
+if (req.crc_error) begin
+  check_crc_error_response();
+end
+else begin
 
     sample_ack_slot(ack_received);
 
@@ -849,7 +930,7 @@ $display("After CRC delimiter: time=%0t", $time);
 
     for (int unsigned i = 0; i < 7; i++)
       drive_one_non_arbitration_bit(1'b1);
-
+end
     vif.ext_tx = 1'b1;
 
     if (ack_received)

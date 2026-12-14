@@ -10,6 +10,7 @@ class can_active_monitor extends uvm_monitor;
   bit previous_bit;
   int unsigned same_count;
   bit frame_valid;
+bit crc_error_test;
 
   function new(string name = "can_active_monitor",uvm_component parent = null );
     super.new(name, parent);
@@ -24,6 +25,10 @@ class can_active_monitor extends uvm_monitor;
 
     if (!uvm_config_db#(can_timing_config)::get( this, "", "timing_cfg", timing_cfg))
       `uvm_fatal("CAN_MON", "CAN timing configuration not found")
+
+if (!uvm_config_db#(bit)::get(this, "", "crc_error_test", crc_error_test))
+  crc_error_test = 0;
+
   endfunction
 
   task wait_clocks(int unsigned count);
@@ -292,6 +297,14 @@ tr.crc = field_value[14:0];
 
 // Stop bit stuffing after CRC sequence
 same_count = 0;
+
+if (crc_error_test) begin
+  `uvm_info("CAN_MON",
+            "CRC-error test: active monitor stops after CRC sequence",
+            UVM_MEDIUM)
+  analysis_port.write(tr);
+  return;
+end
 
     // CRC delimiter
     sample_raw_bit(sampled_bit);

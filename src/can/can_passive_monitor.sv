@@ -10,6 +10,7 @@ class can_passive_monitor extends uvm_monitor;
   int unsigned same_count;
   bit frame_valid;
  bit enable_monitor;
+bit crc_error_test;
 
   function new(string name = "can_passive_monitor", uvm_component parent = null);
     super.new(name, parent);
@@ -28,6 +29,10 @@ class can_passive_monitor extends uvm_monitor;
 if (!uvm_config_db#(bit)::get(
         this, "", "enable_monitor", enable_monitor))
     enable_monitor = 0;
+
+if (!uvm_config_db#(bit)::get(this, "", "crc_error_test", crc_error_test))
+  crc_error_test = 0;
+
   endfunction
 
   task wait_clocks(int unsigned count);
@@ -81,6 +86,51 @@ endtask
     wait_clocks(timing_cfg.clocks_per_bit);
     value = vif.can_bus;
   endtask
+
+task check_error_frame(input bit expected_error_bit);
+
+  bit sampled_bit;
+
+  // First error flag bit: wait until sample point
+  wait_clocks(timing_cfg.sample_point_cycles);
+  sampled_bit = vif.can_bus;
+
+  if (sampled_bit !== expected_error_bit) begin
+    frame_valid = 0;
+    `uvm_error("CAN_PASS_MON", "First error flag bit mismatch")
+  end
+
+  // Remaining five error flag bits
+  for (int unsigned i = 1; i < 6; i++) begin
+    sample_raw_bit(sampled_bit);
+
+    if (sampled_bit !== expected_error_bit) begin
+      frame_valid = 0;
+      `uvm_error("CAN_PASS_MON", "Error flag bit mismatch")
+    end
+  end
+
+  // Eight-bit error delimiter
+  for (int unsigned i = 0; i < 8; i++) begin
+    sample_raw_bit(sampled_bit);
+
+    if (sampled_bit !== 1'b1) begin
+      frame_valid = 0;
+      `uvm_error("CAN_PASS_MON", "Error delimiter bit is not recessive")
+    end
+  end
+
+  // Three-bit intermission
+  for (int unsigned i = 0; i < 3; i++) begin
+    sample_raw_bit(sampled_bit);
+
+    if (sampled_bit !== 1'b1) begin
+      frame_valid = 0;
+      `uvm_error("CAN_PASS_MON", "Intermission bit is not recessive")
+    end
+  end
+
+endtask
 
   task sample_destuffed_bit( output bit value,input can_sequence_item tr );
     bit stuff_bit;
@@ -248,6 +298,17 @@ endtask
       `uvm_error("CAN_PASS_MON", "Invalid CRC delimiter")
     end
 
+if (crc_error_test) begin
+  check_error_frame(1'b0);  // Active error flag = 6 dominant bits
+
+  `uvm_info("CAN_PASS_MON",
+    "CRC error frame checked",
+    UVM_MEDIUM)
+
+//  analysis_port.write(tr);
+  return;
+end
+
 /*
     // ACK slot
     sample_raw_bit(sampled_bit);
@@ -353,14 +414,20 @@ if (sampled_bit !== 1'b0) begin
 
   task run_phase(uvm_phase phase);
 `uvm_info("CAN_PASS_MON", "Passive monitor run_phase started", UVM_LOW)
-
+/*
 if (timing_cfg.operation == DRIVE_FRAME) begin
     `uvm_info("CAN_PASS_MON",
               "Passive monitor disabled for DRIVE_FRAME",
               UVM_LOW)
     return;
   end
-
+*/
+if ((timing_cfg.operation == DRIVE_FRAME) && !enable_monitor) begin
+  `uvm_info("CAN_PASS_MON",
+            "Passive monitor disabled for DRIVE_FRAME",
+            UVM_LOW)
+  return;
+end
     forever begin
       monitor_frame();
     end

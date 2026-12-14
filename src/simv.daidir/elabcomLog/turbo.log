@@ -2,4 +2,4 @@ Command Line: /fetools/synopsys/installed_tools/vcs/vcs/Q-2020.03-SP2-8/linux64/
 uname(Linux feserver.mirafra.com 3.10.0-1160.114.2.el7.x86_64 #1 SMP Wed Mar 20 15:54:52 UTC 2024 x86_64)
 [INFO] error/warning message 'C00388' has been suppressed.
 [INFO] error/warning message 'C00389' has been suppressed.
-au time 0.583363 0.412138 0.144362 delta 115232768 115232768 total 221851648 221851648
+au time 0.659930 0.467223 0.177076 delta 116350976 116350976 total 222969856 222969856

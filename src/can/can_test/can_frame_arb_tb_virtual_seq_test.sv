@@ -17,7 +17,6 @@ class can_frame_arb_tb_virtual_seq_test extends uvm_test;
  can_e = can_env::type_id::create("can_e", this);
  endfunction
 
-
  task run_phase(uvm_phase phase);
 
     super.run_phase(phase);
@@ -27,7 +26,7 @@ class can_frame_arb_tb_virtual_seq_test extends uvm_test;
 `uvm_info("TEST", "Starting virtual sequence", UVM_LOW)
    v_seq_arb1 = can_frame_arb_tb_virtual_seq::type_id::create("v_seq_arb1");
     v_seq_arb1.start(can_e.virtual_seqr);
-
+phase.phase_done.set_drain_time(this, 40000us);
     phase.drop_objection(this);
   endtask
 
