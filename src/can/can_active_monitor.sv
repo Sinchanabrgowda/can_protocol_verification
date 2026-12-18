@@ -65,7 +65,9 @@ task wait_for_sof(output bit sof);
 
 //      if (vif.can_tx === 1'b1 && vif.ext_tx === 1'b0) begin
 if (vif.ext_tx === 1'b0) begin  
-      sof = 1'b0;
+//if ((vif.ext_tx === 1'b0) &&
+  //  (vif.can_tx === 1'b0)) begin  
+    sof = 1'b0;
         return;
       end
 

@@ -501,6 +501,5 @@ module can_channel_core #(
     );
 
     assign can_tx = lback ? 1'b1 : can_tx_bit; // In loopback, don't drive bus
-
 endmodule
 

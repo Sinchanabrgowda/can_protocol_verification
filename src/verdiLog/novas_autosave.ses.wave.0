@@ -2,7 +2,7 @@ Magic 271485
 Revision Verdi_Q-2020.03-SP2-8
 
 ; Window Layout <x> <y> <width> <height> <signalwidth> <valuewidth>
-viewPort 0 25 1920 595 275 170
+viewPort 0 25 1920 391 275 170
 
 ; File list:
 ; openDirFile [-d delimiter] [-s time_offset] [-rf auto_bus_rule_file] path_name file_name
@@ -16,16 +16,16 @@ signalSpacing 5
 
 ; windowTimeUnit is used for zoom, cursor & marker
 ; waveform viewport range
-zoom 0.000000 240708.250000
-cursor 211637.20531400968
+zoom 0.000000 352515.250000
+cursor 180975.821000
 marker 0.000000
 
 ; user define markers
 ; userMarker time_pos marker_name color linestyle
 ; visible top row signal index
-top 0
+top 3
 ; marker line index
-markerPos 12
+markerPos 14
 
 ; event list
 ; addEvent event_name event_expression
@@ -47,13 +47,15 @@ curSTATUS ByChange
 
 addGroup "G1"
 activeDirFile "" "/fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/waveform.fsdb"
-addSignal -h 15 /top/DUT/u_can_ch0/u_tx_path_core/u_bsp/ack_error_count_pending
-addSignal -h 15 -holdScope err_acker
-addSignal -h 15 -holdScope error_flag_start_pending
-addSignal -h 15 -holdScope rx_error_detected
-addSignal -h 15 -holdScope rx_error_plus8_pulse
-addSignal -h 15 -holdScope rx_error_pulse
-addSignal -h 15 -holdScope rx_has_error
+addSignal -h 15 /top/DUT/u_can_ch0/u_tx_path_core/u_bsp/rx_state[4:0]
+addSignal -h 15 -holdScope rx_bit_cnt[5:0]
+addSignal -h 15 -holdScope rx_ifs_cnt[1:0]
+addSignal -h 15 -holdScope sample_point
+addSignal -h 15 -holdScope sampled_bit
+addSignal -h 15 -holdScope state[4:0]
+addSignal -h 15 -holdScope bit_tick
+addSignal -h 15 -holdScope tx_frame_start_eligible
+addSignal -h 15 -holdScope can_tx_bit
 addSignal -h 15 /top/can_vif/can_bus
 addSignal -h 15 -holdScope can_clk
 addSignal -h 15 -holdScope can_rx
@@ -69,13 +71,18 @@ GETSIGNALFORM_SCOPE_HIERARCHY_BEGIN
 getSignalForm close
 
 "/top"
+"/top/DUT"
+"/top/DUT/u_can_ch0"
+"/top/DUT/u_can_ch0/u_tx_path_core"
 "/top/can_vif"
 
 SCOPE_LIST_BEGIN
 "/top"
 "/top/DUT/u_can_ch0/u_tx_path_core/u_bsp"
-"/top/DUT"
 "/top/can_vif"
+"/top/DUT"
+"/top/DUT/u_can_ch0"
+"/top/DUT/u_can_ch0/u_tx_path_core"
 SCOPE_LIST_END
 
 GETSIGNALFORM_SCOPE_HIERARCHY_END

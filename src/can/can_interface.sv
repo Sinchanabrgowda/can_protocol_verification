@@ -6,7 +6,7 @@ interface can_interface(input logic can_clk,  input logic can_resetn);
 
   logic ext_tx;
   wire can_bus;
-  
+bit tb_arbitration_lost = 1'b0;  
   assign can_bus = can_tx & ext_tx;
   assign can_rx  = can_bus;
 

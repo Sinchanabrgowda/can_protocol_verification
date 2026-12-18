@@ -9,8 +9,8 @@ overhead: (9538) bytes for (3) blocks [Average: (3179) bytes/block]
 
 write  => 0(times) 0K(bytes) [0K bytes to file]
 read   => 1(times) 13K(bytes) [2K bytes compressed data from file]
-access => 51659(times) 408M(bytes)
-          [hit ratio: 99.9981%]
+access => 45010(times) 356M(bytes)
+          [hit ratio: 99.9978%]
 
 time: write(0) read(0)  unit: second
 
@@ -26,17 +26,17 @@ closeHead: (1)
 closeTail: (2)
 openCnt: (2)
 fid(3): fd(0) fileName(/fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/simv.daidir/kdb.elab++/work.lib++/uvm_custom_install_verdi_recorder.sv.tdc)
-	size(15844) lastModTime(1796712930) curModTime(1796712930)
+	size(15844) lastModTime(1797413478) curModTime(1797413478)
 	mode(rb)	hot(0) cool(0) pos(0)
-fid(2): fd(25) fileName(/fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/verdiLog/_swap_0001#-1463807999#128010)
-	size(0) lastModTime(0) curModTime(1796713012)
+fid(2): fd(25) fileName(/fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/verdiLog/_swap_0001#-1463807999#175671)
+	size(0) lastModTime(0) curModTime(1797413551)
 	mode(w+b)	hot(0) cool(1) pos(0)
 fid(1): fd(1073741824) fileName(/fetools/work_area/frontend/Batch_10/sinchanabr/can_protocol_verification/src/simv.daidir/kdb.elab++/work.lib++/can_top.sv.tdc)
-	size(4735) lastModTime(1796712931) curModTime(1796712931)
+	size(4779) lastModTime(1797413478) curModTime(1797413478)
 	mode(rb)	hot(2) cool(0) pos(0)
 fid(0): fd(0) fileName(NULL)
 	mode(NULL)	hot(0) cool(0) pos(0)
 ==================================================
-mySelf(188a15c0) pre(18892ee0) next(0)
+mySelf(180189c0) pre(1800a2e0) next(0)
 version(200506)
 date(Aug 19 2021 02:44:11)

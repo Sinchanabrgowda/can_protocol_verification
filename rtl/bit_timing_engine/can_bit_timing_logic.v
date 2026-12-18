@@ -148,7 +148,9 @@ module can_bit_timing_logic (
         next_sampled_bit        = sampled_bit;
         next_resync_pulse       = 1'b0;
         next_bit_tick           = 1'b0;
-
+//$display("[BT_COMB_DEBUG] time=%0t tq_tick=%b present_seg=%b tq_count=%0d tq_elapsed=%0d cur_tseg1=%0d cur_tseg2=%0d",
+  //       $time, tq_tick, present_seg, tq_count, tq_elapsed,
+    //     cur_tseg1, cur_tseg2);
         if (tq_tick) begin
             case (present_seg)
                 SEG_IDLE: begin
@@ -204,6 +206,9 @@ module can_bit_timing_logic (
                             next_tq_count = tq_elapsed;
                         end
                     end else if (tq_elapsed >= cur_tseg2) begin
+//$display("[BIT_TICK_GENERATE] time=%0t tq_tick=%b tq_elapsed=%0d cur_tseg2=%0d",
+  //           $time, tq_tick, tq_elapsed, cur_tseg2);
+
                         next_bit_tick    = 1'b1;
                         next_cur_tseg1   = tseg1_eff;
                         next_cur_tseg2   = tseg2_eff;
@@ -213,6 +218,8 @@ module can_bit_timing_logic (
                         else
                             next_seg = SEG_SYNC;
                     end else begin
+//$display("[TSEG2_WAIT] time=%0t tq_tick=%b tq_elapsed=%0d cur_tseg2=%0d",
+  //           $time, tq_tick, tq_elapsed, cur_tseg2);
                         next_tq_count = tq_elapsed;
                     end
                 end
@@ -247,6 +254,15 @@ module can_bit_timing_logic (
             resync_pulse        <= 1'b0;
             bit_tick            <= 1'b0;
         end else begin
+//$display("[BT_SEQ_DEBUG] time=%0t hard_sync_now=%b tx_start_of_frame=%b tx_start_of_frame_q=%b present_seg=%b tq_count=%0d bit_tick=%b",
+  //               $time, hard_sync_now, tx_start_of_frame,
+    //             tx_start_of_frame_q, present_seg, tq_count, bit_tick);
+/* if (tq_tick && (next_sample_point || next_bit_tick || hard_sync_now)) begin
+        $display("[BTL_TIMING_DEBUG] time=%0t seg=%0d next_seg=%0d tq_count=%0d tq_elapsed=%0d sample_point=%0b bit_tick=%0b hard_sync=%0b bus_idle=%0b tx_active=%0b",
+                 $time, present_seg, next_seg, tq_count, tq_elapsed,
+                 next_sample_point, next_bit_tick, hard_sync_now,
+                 bus_idle, tx_active);
+    end*/
             present_seg         <= next_seg;
             tq_count            <= next_tq_count;
             cur_tseg1           <= next_cur_tseg1;
@@ -258,6 +274,5 @@ module can_bit_timing_logic (
             bit_tick            <= next_bit_tick;
         end
     end
-
 endmodule
 

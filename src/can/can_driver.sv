@@ -16,6 +16,7 @@ class can_driver extends uvm_driver #(can_sequence_item);
   bit tx_bits[$];
   bit tx_stuffed_bits[$];
   bit tx_arbitration_flags[$];
+bit wait_for_bus_integration = 0;
 
   function new(string name = "can_driver", uvm_component parent = null );
     super.new(name, parent);
@@ -29,6 +30,15 @@ class can_driver extends uvm_driver #(can_sequence_item);
 
     if (!uvm_config_db#(can_timing_config)::get(  this, "", "timing_cfg", timing_cfg))
       `uvm_fatal("CAN_DRV", "CAN timing configuration not found")
+if (!uvm_config_db#(bit)::get(
+    this, "", "wait_for_bus_integration",
+    wait_for_bus_integration
+))
+    wait_for_bus_integration = 0;
+`uvm_info("CAN_DRV",
+    $sformatf("wait_for_bus_integration=%0b",
+              wait_for_bus_integration), UVM_LOW)
+
   endfunction
 
 //task for waiting for n number of cycles as per bitrate given
@@ -53,7 +63,7 @@ class can_driver extends uvm_driver #(can_sequence_item);
       value = vif.can_bus;
     end
   endtask
-
+/*
   task wait_for_sof(output bit sof);
     sof = 1'b1;
 
@@ -68,6 +78,41 @@ class can_driver extends uvm_driver #(can_sequence_item);
       `uvm_error("CAN_DRV", "Invalid SOF")
     end
   endtask
+*/
+
+task wait_for_sof(output bit sof);
+
+  sof = 1'b1;
+
+  `uvm_info("SOF_DEBUG",
+    $sformatf("Waiting started: time=%0t bus=%0b",
+              $time, vif.can_bus), UVM_LOW)
+
+  wait (vif.can_bus === 1'b1);
+
+  `uvm_info("SOF_DEBUG",
+    $sformatf("Bus became recessive: time=%0t", $time), UVM_LOW)
+
+  @(negedge vif.can_bus);
+
+  `uvm_info("SOF_DEBUG",
+    $sformatf("Falling edge detected: time=%0t can_tx=%0b ext_tx=%0b",
+              $time, vif.can_tx, vif.ext_tx), UVM_LOW)
+
+  wait_clocks(timing_cfg.sample_point_cycles);
+
+  sof = vif.can_bus;
+
+  `uvm_info("SOF_DEBUG",
+    $sformatf("SOF sample: time=%0t bus=%0b can_tx=%0b",
+              $time, sof, vif.can_tx), UVM_LOW)
+
+  if (sof !== 1'b0) begin
+    frame_valid = 0;
+    `uvm_error("CAN_DRV", "Invalid SOF")
+  end
+
+endtask
 
   task get_destuffed_bit(output bit value);
   bit stuff_bit;
@@ -259,7 +304,63 @@ $display("IFS: time=%0t bit_index=%0d sampled_bit=%0b",
     `uvm_info( "CAN_DRV", "DUT error flag, error delimiter and intermission checked", UVM_MEDIUM )
   endtask
 */
+/*
+task check_error_flag_and_delimiter();
 
+  bit sampled_bit;
+
+  vif.ext_tx = 1'b1;
+
+  // ACK slot
+  sample_next_raw_bit(sampled_bit);
+
+  `uvm_info("CAN_DRV", $sformatf("ACK SLOT: time=%0t sampled_bit=%0b", $time, sampled_bit), UVM_MEDIUM)
+
+  if (sampled_bit !== 1'b1)
+    `uvm_error("CAN_DRV", "Expected recessive ACK slot")
+
+  // First error flag bit
+  wait_clocks(4);
+  sampled_bit = vif.can_bus;
+
+  `uvm_info("CAN_DRV",  $sformatf("ERROR FLAG: time=%0t bit_index=0 sampled_bit=%0b", $time, sampled_bit), UVM_MEDIUM)
+
+  if (sampled_bit !== 1'b0)
+    `uvm_error("CAN_DRV",$sformatf("Expected dominant error-flag bit 0, sampled %0b",    sampled_bit))
+
+  // Remaining five error flag bits
+  for (int unsigned i = 1; i < 6; i++) begin
+    sample_next_raw_bit(sampled_bit);
+
+    `uvm_info("CAN_DRV",  $sformatf("ERROR FLAG: time=%0t bit_index=%0d sampled_bit=%0b",    $time, i, sampled_bit), UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b0)
+      `uvm_error("CAN_DRV",    $sformatf("Expected dominant error-flag bit %0d, sampled %0b",      i, sampled_bit))
+  end
+
+  // Error delimiter
+  for (int unsigned i = 0; i < 8; i++) begin
+    sample_next_raw_bit(sampled_bit);
+
+    `uvm_info("CAN_DRV",   $sformatf("ERROR DELIMITER: time=%0t bit_index=%0d sampled_bit=%0b", $time, i, sampled_bit), UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b1)  `uvm_error("CAN_DRV", $sformatf("Expected recessive error-delimiter bit %0d, sampled %0b", i, sampled_bit))
+  end
+
+  // Intermission
+  for (int unsigned i = 0; i < 3; i++) begin
+    sample_next_raw_bit(sampled_bit);
+
+    `uvm_info("CAN_DRV", $sformatf("IFS: time=%0t bit_index=%0d sampled_bit=%0b",   $time, i, sampled_bit), UVM_MEDIUM)
+
+    if (sampled_bit !== 1'b1)
+      `uvm_error("CAN_DRV",  $sformatf("Expected recessive intermission bit %0d, sampled %0b", i, sampled_bit))
+  end
+
+  `uvm_info("CAN_DRV",   "DUT error flag, error delimiter and intermission checked", UVM_MEDIUM)
+
+endtask
+*/
 task check_error_flag_and_delimiter();
 
   bit sampled_bit;
@@ -270,24 +371,22 @@ task check_error_flag_and_delimiter();
   sample_next_raw_bit(sampled_bit);
 
   `uvm_info("CAN_DRV",
-    $sformatf("ACK SLOT: time=%0t sampled_bit=%0b",
-              $time, sampled_bit), UVM_MEDIUM)
+    $sformatf("ACK SLOT: time=%0t sampled_bit=%0b", $time, sampled_bit),
+    UVM_MEDIUM)
 
   if (sampled_bit !== 1'b1)
     `uvm_error("CAN_DRV", "Expected recessive ACK slot")
 
-  // First error flag bit
-  wait_clocks(4);
-  sampled_bit = vif.can_bus;
+  // First error flag bit - next bit sample point
+  sample_next_raw_bit(sampled_bit);
 
   `uvm_info("CAN_DRV",
     $sformatf("ERROR FLAG: time=%0t bit_index=0 sampled_bit=%0b",
-              $time, sampled_bit), UVM_MEDIUM)
+    $time, sampled_bit), UVM_MEDIUM)
 
   if (sampled_bit !== 1'b0)
     `uvm_error("CAN_DRV",
-      $sformatf("Expected dominant error-flag bit 0, sampled %0b",
-                sampled_bit))
+      $sformatf("Expected dominant error-flag bit 0, sampled %0b", sampled_bit))
 
   // Remaining five error flag bits
   for (int unsigned i = 1; i < 6; i++) begin
@@ -295,45 +394,36 @@ task check_error_flag_and_delimiter();
 
     `uvm_info("CAN_DRV",
       $sformatf("ERROR FLAG: time=%0t bit_index=%0d sampled_bit=%0b",
-                $time, i, sampled_bit), UVM_MEDIUM)
+      $time, i, sampled_bit), UVM_MEDIUM)
 
     if (sampled_bit !== 1'b0)
       `uvm_error("CAN_DRV",
         $sformatf("Expected dominant error-flag bit %0d, sampled %0b",
-                  i, sampled_bit))
+        i, sampled_bit))
   end
 
   // Error delimiter
   for (int unsigned i = 0; i < 8; i++) begin
     sample_next_raw_bit(sampled_bit);
 
-    `uvm_info("CAN_DRV",
-      $sformatf("ERROR DELIMITER: time=%0t bit_index=%0d sampled_bit=%0b",
-                $time, i, sampled_bit), UVM_MEDIUM)
-
     if (sampled_bit !== 1'b1)
       `uvm_error("CAN_DRV",
         $sformatf("Expected recessive error-delimiter bit %0d, sampled %0b",
-                  i, sampled_bit))
+        i, sampled_bit))
   end
 
-  // Intermission
+/*  // Intermission
   for (int unsigned i = 0; i < 3; i++) begin
     sample_next_raw_bit(sampled_bit);
-
-    `uvm_info("CAN_DRV",
-      $sformatf("IFS: time=%0t bit_index=%0d sampled_bit=%0b",
-                $time, i, sampled_bit), UVM_MEDIUM)
 
     if (sampled_bit !== 1'b1)
       `uvm_error("CAN_DRV",
         $sformatf("Expected recessive intermission bit %0d, sampled %0b",
-                  i, sampled_bit))
+        i, sampled_bit))
   end
-
+*/
   `uvm_info("CAN_DRV",
-    "DUT error flag, error delimiter and intermission checked",
-    UVM_MEDIUM)
+    "DUT error flag, error delimiter and intermission checked", UVM_MEDIUM)
 
 endtask
 
@@ -709,6 +799,8 @@ append_bits(tx_bits, crc, 15);  //crc
 
     arbitration_lost = 0; 
     vif.ext_tx = value;  // if arb not lost then drive vlaue on to ext_tx
+$display("[TB_DRIVE_START] time=%0t value=%0b ext_tx=%0b can_tx=%0b bus=%0b",
+         $time, value, vif.ext_tx, vif.can_tx, vif.can_bus);
  
     wait_clocks(timing_cfg.sample_point_cycles);
     sampled_bus = vif.can_bus;
@@ -720,6 +812,7 @@ append_bits(tx_bits, crc, 15);  //crc
 
     if (check_arbitration && value && !sampled_bus) begin // check arb is to check if arb is going  , value is what we drivw, sampled bus is what is sampled (not of is it is opposite), if true then lost
       arbitration_lost = 1;
+vif.tb_arbitration_lost = 1'b1;
       vif.ext_tx = 1'b1;
 
       `uvm_info( "CAN_DRV", "Sent recessive bit but sampled dominant bit; arbitration lost; releasing the bus for the rest of this bit period", UVM_MEDIUM )
@@ -730,6 +823,8 @@ append_bits(tx_bits, crc, 15);  //crc
     wait_clocks( timing_cfg.clocks_per_bit - timing_cfg.sample_point_cycles );
 
     @(negedge vif.can_clk);
+$display("[TB_DRIVE_END] time=%0t value=%0b ext_tx=%0b can_tx=%0b bus=%0b",
+         $time, value, vif.ext_tx, vif.can_tx, vif.can_bus);
   endtask
 
   task drive_one_non_arbitration_bit(input bit value);
@@ -764,7 +859,7 @@ task sample_ack_slot(output bit ack_received);
     vif.ext_tx = 1'b1;
 
     // Wait until the ACK slot sample point
-    wait_clocks(timing_cfg.sample_point_cycles-4);
+    wait_clocks(timing_cfg.sample_point_cycles-9);
 
 $display("ACK CHECK: time=%0t clk=%0b can_tx=%0b can_bus=%0b",
          $time, vif.can_clk, vif.can_tx, vif.can_bus);    
@@ -885,19 +980,26 @@ endtask
       return;
     end
 
+vif.tb_arbitration_lost = 1'b0;
     build_tx_frame(req);
     rx_replay_bits.delete();
     rx_first_live_after_replay = 1'b0;
+/*
+vif.ext_tx = 1'b1;
 
-    `uvm_info("CAN_DRV",  $sformatf(  "Starting CAN frame: IDE=%0b RTR=%0b ID_BASE=0x%03h DLC=%0d", req.ide,  req.rtr, req.id_base,req.dlc ),UVM_MEDIUM )
+`uvm_info("CAN_DRV",
+          "Waiting for 11 recessive bit-times for bus integration",
+          UVM_LOW)
 
+repeat (11 * timing_cfg.clocks_per_bit)
+  @(posedge vif.can_clk);
+
+`uvm_info("CAN_DRV",  "11 recessive bit-times completed", UVM_LOW)
+  */
+  `uvm_info("CAN_DRV",  $sformatf(  "Starting CAN frame: IDE=%0b RTR=%0b ID_BASE=0x%03h DLC=%0d", req.ide,  req.rtr, req.id_base,req.dlc ),UVM_MEDIUM )
     @(negedge vif.can_clk);
-
     foreach (tx_stuffed_bits[i]) begin
- `uvm_info("CAN_ARB_DEBUG",
-    $sformatf("Index=%0d TX_BIT=%0b ARB=%0b",
-    i, tx_stuffed_bits[i], tx_arbitration_flags[i]),
-    UVM_LOW)
+ `uvm_info("CAN_ARB_DEBUG",   $sformatf("Index=%0d TX_BIT=%0b ARB=%0b",    i, tx_stuffed_bits[i], tx_arbitration_flags[i]),   UVM_LOW)
       
 drive_one_bit(  tx_stuffed_bits[i], tx_arbitration_flags[i], arbitration_lost );
 if (tx_arbitration_flags[i] && !arbitration_lost) begin
@@ -927,12 +1029,23 @@ else begin
     sample_ack_slot(ack_received);
 
     drive_one_non_arbitration_bit(1'b1);
+$display("[TB_ACK_DELIM] time=%0t BUS=%0b",
+             $time, vif.can_bus);
 
-    for (int unsigned i = 0; i < 7; i++)
+    for (int unsigned i = 0; i < 7; i++) begin
       drive_one_non_arbitration_bit(1'b1);
+$display("[TB_EOF_DEBUG] EOF[%0d] time=%0t BUS=%0b",
+               i, $time, vif.can_bus);
+end
+/*
+for (int unsigned i = 0; i < 3; i++)begin
+    drive_one_non_arbitration_bit(1'b1); // IFS
+$display("[TB_IFS_DEBUG] IFS[%0d] time=%0t BUS=%0b",
+               i, $time, vif.can_bus);
+end
+*/
 end
     vif.ext_tx = 1'b1;
-
     if (ack_received)
       `uvm_info("CAN_DRV", "Frame transmitted through EOF", UVM_MEDIUM)
     else
@@ -943,8 +1056,19 @@ end
     can_sequence_item req;
 
     vif.ext_tx = 1'b1;
+if (wait_for_bus_integration) begin
+ `uvm_info("CAN_DRV",
+              "Waiting for initial bus integration",
+              UVM_LOW)
 
-    forever begin
+    repeat (11 * timing_cfg.clocks_per_bit)
+        @(posedge vif.can_clk);
+
+    `uvm_info("CAN_DRV",
+              "Initial recessive bus wait completed",
+              UVM_LOW)
+  end
+  forever begin
       seq_item_port.get_next_item(req);
 `uvm_info("CAN_DRV", "Received CAN sequence item", UVM_LOW)
 

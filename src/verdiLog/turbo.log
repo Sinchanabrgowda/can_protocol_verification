@@ -1,3 +1,3 @@
 Command Line: /fetools/synopsys/installed_tools/verdi/verdi/Q-2020.03-SP2-8/platform/LINUXAMD64/bin/Novas -ssf waveform.fsdb
 uname(Linux feserver.mirafra.com 3.10.0-1160.114.2.el7.x86_64 #1 SMP Wed Mar 20 15:54:52 UTC 2024 x86_64)
-au time 332.710316 7.932999 4.765191 delta 370266112 370266112 total 828080128 828080128
+au time 2325.194839 33.796929 26.042098 delta 423292928 423292928 total 881106944 881106944

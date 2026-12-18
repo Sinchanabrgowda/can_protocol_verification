@@ -42,7 +42,7 @@ class can_ext_arb_seq extends can_base_reg_seq;
   `uvm_info("CAN_TX_SEQ", "TX_DLC write completed", UVM_LOW)
 
   `uvm_info("CAN_TX_SEQ", "Writing TX_DW1", UVM_LOW)
-    can_regmodel.tx_dw1_reg_inst.write(status, 32'hAABB0000);
+    can_regmodel.tx_dw1_reg_inst.write(status, 32'h0000AABB);
   `uvm_info("CAN_TX_SEQ", "TX_DW1 write completed", UVM_LOW)
 
   `uvm_info("CAN_TX_SEQ", "Writing TX_DW2", UVM_LOW)

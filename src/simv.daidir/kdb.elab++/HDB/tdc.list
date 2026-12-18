@@ -193,6 +193,8 @@ apb/apb_pkg.sv
 apb/apb_sequence_item.sv
 apb/can_ral_sequence/can_base_reg_seq.sv
 apb/can_ral_sequence/can_crc_err_ral_seq.sv
+apb/can_ral_sequence/can_ext_arb_seq.sv
+apb/can_ral_sequence/can_ext_arb_tb_seq.sv
 apb/can_ral_sequence/can_ext_rx_basic_seq.sv
 apb/can_ral_sequence/can_ext_tx_basic_seq.sv
 apb/can_ral_sequence/can_std_rx_basic_seq.sv
@@ -220,11 +222,15 @@ can/can_sequences/can_ack_err_dut_frame.sv
 can/can_sequences/can_crc_err_seq.sv
 can/can_sequences/can_drive_basic_frame.sv
 can/can_sequences/can_drive_ext_frame.sv
+can/can_sequences/can_ext_arb_tb_seq_drv.sv
+can/can_sequences/can_ext_dut_arb_seq.sv
 can/can_sequences/can_ext_frame_ack_seq.sv
 can/can_sequences/can_tx_to_dut_arb_seq.sv
 can/can_sequences/can_tx_to_dut_arb_tb_seq.sv
 can/can_subscriber.sv
 can/can_test/can_crc_err_virtual_seq_test.sv
+can/can_test/can_ext_frame_arb_tb_virtual_seq_test.sv
+can/can_test/can_ext_frame_arb_virtual_seq_test.sv
 can/can_test/can_ext_frame_dut_ack_virtual_seq_test.sv
 can/can_test/can_ext_frame_loopback_virtual_seq_test.sv
 can/can_test/can_ext_frame_rx_ack_virtual_seq_test.sv
@@ -238,6 +244,8 @@ can/can_timing_config.sv
 can/can_top.sv
 can/can_virtual_sequencer.sv
 can/can_virtual_sequences/can_crc_err_virtual_seq.sv
+can/can_virtual_sequences/can_ext_frame_arb_tb_virtual_seq.sv
+can/can_virtual_sequences/can_ext_frame_arb_virtual_seq.sv
 can/can_virtual_sequences/can_ext_frame_dut_ack_virtual_seq.sv
 can/can_virtual_sequences/can_ext_frame_loopback_virtual_seq.sv
 can/can_virtual_sequences/can_ext_frame_rx_ack_virtual_seq.sv
