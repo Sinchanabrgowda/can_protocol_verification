@@ -12,8 +12,13 @@ class can_ext_frame_arb_tb_virtual_seq_test extends uvm_test;
   function void build_phase(uvm_phase phase);
  super.build_phase(phase);
     uvm_config_db#(can_operation_e)::set(this, "can_e", "operation", DRIVE_FRAME);
-
-
+uvm_config_db#(bit)::set(
+    this,
+    "can_e.can_agt.driver",
+    "wait_for_bus_integration",
+    1'b1
+);
+uvm_config_db#(bit)::set(  this,  "can_e.can_agt.passive_monitor",  "enable_monitor", 1);
  can_e = can_env::type_id::create("can_e", this);
  endfunction
 

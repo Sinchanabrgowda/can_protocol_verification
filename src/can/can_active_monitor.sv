@@ -62,11 +62,7 @@ task wait_for_sof(output bit sof);
     wait_clocks(timing_cfg.sample_point_cycles);
 
     if (vif.can_bus === 1'b0) begin
-
-//      if (vif.can_tx === 1'b1 && vif.ext_tx === 1'b0) begin
 if (vif.ext_tx === 1'b0) begin  
-//if ((vif.ext_tx === 1'b0) &&
-  //  (vif.can_tx === 1'b0)) begin  
     sof = 1'b0;
         return;
       end
@@ -103,6 +99,9 @@ endtask
       if (stuff_bit === previous_bit) begin
         frame_valid = 0;
         tr.stuff_error = 1;
+$display("[ACTIVE_MON_OWNER] time=%0t ext_tx=%0b arbitration_lost=%0b",
+             $time, vif.ext_tx, vif.tb_arbitration_lost);
+
 `uvm_error("CAN_MON",
         $sformatf("Stuffing error: sampled=%0b previous=%0b time=%0t",
                   stuff_bit, previous_bit, $time))
@@ -353,7 +352,7 @@ end
   endtask
 
   task run_phase(uvm_phase phase);
-    
+ $display("[ACTIVE_MON_CONFIG] operation=%0d", timing_cfg.operation);    
  if (timing_cfg.operation == ACK_DUT_FRAME) begin
     `uvm_info("CAN_MON", "Active monitor disabled for ACK_DUT_FRAME", UVM_LOW)
     return;

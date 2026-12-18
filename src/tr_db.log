@@ -1124,3 +1124,43 @@
   CREATE_STREAM @0 {NAME:v_seq_arb_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1355}
   CREATE_STREAM @0 {NAME:can_ext_tb_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1372}
   CREATE_STREAM @0 {NAME:ext_dut_seq T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1375}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1355}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1384}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1387}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2657}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2903}
+  CREATE_STREAM @0 {NAME:v_seq_arb1 T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1357}
+  CREATE_STREAM @0 {NAME:can_tb_seq1 T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1386}
+  CREATE_STREAM @0 {NAME:dut_seq1 T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1389}
+  CREATE_STREAM @159600 {NAME:rx_seq T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2599}
+  CREATE_STREAM @159835 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2845}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1355}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1384}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1387}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2657}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2903}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1359}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1388}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1391}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2677}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2923}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1359}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1388}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1391}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2677}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2923}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1359}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1388}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1391}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2677}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2923}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1359}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1388}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1391}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2675}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2917}
+  CREATE_STREAM @0 {NAME:v_seq_arb1_ext T:Transactions SCOPE:uvm_test_top.can_e.virtual_seqr STREAM:1359}
+  CREATE_STREAM @0 {NAME:can_tb_ext T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:1388}
+  CREATE_STREAM @0 {NAME:dut_seq1_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:1391}
+  CREATE_STREAM @191550 {NAME:rx_seq_ext T:Transactions SCOPE:uvm_test_top.can_e.apb_agt.sequencer STREAM:2677}
+  CREATE_STREAM @191785 {NAME:ack_seq T:Transactions SCOPE:uvm_test_top.can_e.can_agt.sequencer STREAM:2923}
